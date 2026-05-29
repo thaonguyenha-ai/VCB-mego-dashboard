@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VCB MeGO Launching · Performance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  /* Beige / cream page background */
+  --bg-page:     #F2EAD7;
+  --bg-section:  #FFFFFF;
+  --bg-elevated: #FBF7EC;
+  --bg-surface:  #F7F1E2;
+  --bg-cream:    #EFE7D1;
+
+  /* Deep forest greens (header + accents) */
+  --brand-950: #051912;
+  --brand-900: #082B20;
+  --brand-800: #0D3D2D;
+  --brand-700: #145F40;
+  --brand-600: #1F8857;
+  --brand-500: #38B97A;
+  --brand-100: #D5F0DF;
+  --brand-50:  #ECF8F0;
+
+  /* Lime / chartreuse accent — kept but used for highlights */
+  --lime-500:  #C6FF6E;
+  --lime-400:  #D9FF96;
+  --lime-300:  #E5FFB8;
+  --lime-glow: rgba(198, 255, 110, 0.45);
+  --lime-soft: rgba(198, 255, 110, 0.18);
+
+  /* Text — dark forest on beige */
+  --cream:          #FFFFFF;
+  --text-primary:   #0D3D2D;
+  --text-secondary: #2D4A3C;
+  --text-muted:     #5C7060;
+  --text-faint:     #8AA08F;
+
+  /* Borders & dividers — beige-toned */
+  --border:        #E2DAC4;
+  --border-strong: #C9BFA5;
+  --border-soft:   #EBE3CC;
+  --hairline:      #F0E8D2;
+
+  /* Semantic — green palette family */
+  --good:    #0D3D2D;            /* text on lime bg */
+  --good-bg: rgba(198,255,110,0.35); /* lime tint */
+  --warn:    #145F40;            /* text on mint bg */
+  --warn-bg: #D5F0DF;            /* mint tint */
+  --bad:     #B91C1C;            /* keep red for true danger */
+  --bad-bg:  #FCE7E7;
+  --info:    #0D3D2D;
+  --info-bg: #D5F0DF;
+  --gold:    #145F40;
+  --gold-bg: rgba(198,255,110,0.25);
+
+  /* Shadows — subtle on beige */
+  --shadow-xs: 0 1px 2px rgba(13,61,45,0.06);
+  --shadow-sm: 0 2px 6px rgba(13,61,45,0.06), 0 1px 2px rgba(13,61,45,0.04);
+  --shadow-md: 0 6px 18px rgba(13,61,45,0.08), 0 2px 4px rgba(13,61,45,0.04);
+  --shadow-lg: 0 16px 36px rgba(13,61,45,0.12), 0 4px 8px rgba(13,61,45,0.06);
+  --shadow-lime: 0 0 24px rgba(198, 255, 110, 0.35);
+
+  /* Radii */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+}
+
+html { background: var(--bg-page); }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  color: var(--text-primary);
+  padding: 28px 24px;
+  min-height: 100vh;
+  line-height: 1.55;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-page);
+  background-image:
+    radial-gradient(ellipse 1200px 600px at 30% -100px, rgba(198, 255, 110, 0.10) 0%, transparent 55%),
+    radial-gradient(ellipse 1000px 500px at 90% 80%, rgba(13, 61, 45, 0.06) 0%, transparent 50%);
+  background-attachment: fixed;
+}
+.container { max-width: 1200px; margin: 0 auto; }
+
+h1, h2, h3, h4 {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+/* ============ HEADER ============ */
+.header {
+  background: linear-gradient(135deg, var(--brand-900) 0%, var(--brand-950) 100%);
+  color: #FFFFFF;
+  padding: 40px 42px 36px;
+  border-radius: var(--r-xl);
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-lg);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Thin lime accent line — like magazine */
+.header::before {
+  content: '';
+  position: absolute;
+  left: 50%; top: 18px;
+  transform: translateX(-50%);
+  width: 64px; height: 3px;
+  background: var(--lime-500);
+  border-radius: 2px;
+  z-index: 1;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  right: -80px; bottom: -80px;
+  width: 320px; height: 320px;
+  background: radial-gradient(circle, rgba(198, 255, 110, 0.10) 0%, transparent 65%);
+  z-index: 0;
+}
+.header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; position: relative; z-index: 2; }
+.header h1 {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.0;
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  text-transform: uppercase;
+}
+.header h1 .accent { color: var(--lime-500); }
+.header .sub { font-size: 13px; opacity: 0.80; margin-top: 10px; font-weight: 500; color: #C4DDB6; letter-spacing: 0.01em; }
+.brand-line { display: flex; flex-direction: column; gap: 16px; max-width: 700px; }
+.brand-row { display: flex; align-items: center; gap: 14px; }
+.logo-box {
+  background: var(--lime-500);
+  color: var(--brand-950);
+  padding: 8px 18px;
+  border-radius: var(--r-pill);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 0 24px rgba(198, 255, 110, 0.4);
+}
+.toggle-bar {
+  display: flex;
+  gap: 4px;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(10px);
+  padding: 5px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+}
+.toggle-bar button {
+  background: transparent;
+  color: #C4DDB6;
+  border: none;
+  padding: 10px 20px;
+  border-radius: var(--r-pill);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+}
+.toggle-bar button.active {
+  background: var(--lime-500);
+  color: var(--brand-950);
+  box-shadow: 0 0 18px rgba(198, 255, 110, 0.35);
+}
+.toggle-bar button:hover:not(.active) { background: rgba(198,255,110,0.10); color: #FFFFFF; }
+
+/* ============ FILTERS ============ */
+.filters {
+  background: var(--bg-section);
+  padding: 16px 22px;
+  border-radius: var(--r-lg);
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-group { display: flex; align-items: center; gap: 10px; }
+.filter-group label {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.filter-group select {
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 8px 32px 8px 14px;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.15s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%230D3D2D' d='M5 5.5L0 0.5h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.filter-group select:hover { border-color: var(--brand-700); }
+.filter-group select:focus { outline: 2px solid var(--lime-glow); outline-offset: 1px; border-color: var(--brand-700); }
+.filter-group select option { background: var(--bg-section); color: var(--text-primary); }
+.filter-reset {
+  background: var(--brand-800);
+  border: 1px solid var(--brand-800);
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--lime-500);
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  transition: all 0.15s ease;
+}
+.filter-reset:hover { color: var(--brand-950); background: var(--lime-500); border-color: var(--lime-500); }
+.spacer { flex: 1; }
+.tip { font-size: 11.5px; color: var(--text-faint); }
+
+/* ============ SECTION ============ */
+.section {
+  margin-bottom: 28px;
+  background: var(--bg-section);
+  border-radius: var(--r-xl);
+  padding: 30px 34px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  position: relative;
+}
+.section-header { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid var(--hairline); position: relative; }
+.section-header::after {
+  content: '';
+  position: absolute;
+  left: 0; bottom: -1px;
+  width: 56px;
+  height: 2px;
+  background: var(--brand-700);
+  border-radius: 1px;
+}
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--brand-900);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.section-num {
+  background: var(--brand-800);
+  color: var(--lime-500);
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 0 12px rgba(13, 61, 45, 0.20);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.section-desc { font-size: 13.5px; color: var(--text-muted); margin-top: 10px; margin-left: 46px; font-weight: 500; }
+
+/* ============ KPI CARDS ============ */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.kpi-card {
+  background: var(--bg-elevated);
+  padding: 20px 22px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--brand-700);
+}
+.kpi-card:hover {
+  border-color: var(--brand-700);
+  box-shadow: var(--shadow-md);
+}
+.kpi-card .label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.kpi-card .value {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 8px 0 6px;
+  letter-spacing: -0.035em;
+  color: var(--brand-900);
+  font-feature-settings: 'tnum';
+  line-height: 1.05;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+.kpi-card .meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.kpi-card .pct {
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.kpi-card .pct.good { background: var(--good-bg); color: var(--good); }
+.kpi-card .pct.warn { background: var(--warn-bg); color: var(--warn); }
+.kpi-card .pct.bad  { background: var(--bad-bg);  color: var(--bad); }
+.kpi-card.engage::before { background: var(--info); }
+.kpi-card.reach::before  { background: var(--brand-700); }
+.kpi-card.view::before   { background: var(--gold); }
+.kpi-card.total::before  { background: var(--brand-900); }
+
+/* ============ CHARTS ============ */
+.chart-block { margin-bottom: 24px; }
+.chart-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brand-900);
+  margin-bottom: 4px;
+  letter-spacing: -0.015em;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+}
+.chart-question {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-style: normal;
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+.chart-wrap { position: relative; height: 320px; padding: 8px 0; }
+.chart-wrap.tall { height: 380px; }
+.chart-wrap.short { height: 260px; }
+.chart-wrap.pie { height: 300px; max-width: 520px; margin: 0 auto; }
+
+/* ============ TABLE ============ */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  margin-bottom: 22px;
+  background: var(--bg-section);
+}
+.table-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table th {
+  text-align: left;
+  padding: 14px 16px;
+  background: var(--brand-800);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--lime-500);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--brand-800);
+}
+table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--text-secondary);
+}
+table tr:last-child td { border-bottom: none; }
+table tr:hover td { background: var(--bg-elevated); color: var(--text-primary); }
+table th.num, table td.num { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+table td.bold { font-weight: 700; color: var(--brand-900); }
+
+/* ============ PILLS ============ */
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+.pill.eng { background: var(--brand-50); color: var(--brand-900); border-color: var(--brand-100); }
+.pill.rch { background: rgba(198,255,110,0.30); color: var(--brand-900); border-color: rgba(198,255,110,0.50); }
+.pill.vw  { background: var(--brand-100); color: var(--brand-900); border-color: var(--brand-100); }
+.pill.good{ background: rgba(198,255,110,0.35); color: var(--brand-900); border-color: rgba(198,255,110,0.55); }
+.pill.warn{ background: var(--brand-100); color: var(--brand-900); border-color: var(--brand-100); }
+.pill.bad { background: var(--bad-bg);  color: var(--bad);  border-color: rgba(185,28,28,0.20); }
+
+/* ============ INSIGHT BOX ============ */
+.insight-box {
+  background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+  border-radius: var(--r-lg);
+  padding: 24px 28px;
+  border: 1px solid var(--border);
+  position: relative;
+}
+.insight-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--lime-500);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: 22px;
+  display: inline-block;
+  background: var(--brand-800);
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  box-shadow: 0 2px 8px rgba(13,61,45,0.20);
+}
+.insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+@media (max-width: 900px) { .insight-grid { grid-template-columns: 1fr; } }
+.insight-item {
+  background: var(--bg-section);
+  padding: 18px 20px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-xs);
+}
+.insight-item h4 {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--brand-800);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.insight-item h4::before {
+  content: '';
+  width: 6px; height: 6px;
+  background: var(--brand-700);
+  border-radius: 50%;
+}
+.insight-item p {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  font-weight: 500;
+}
+.insight-item p b { color: var(--brand-900); font-weight: 700; }
+
+/* ============ COMPARE CARDS ============ */
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+@media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr; } }
+.compare-card {
+  background: var(--bg-elevated);
+  padding: 22px 26px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.compare-card::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 3px;
+  background: var(--border-strong);
+}
+.compare-card.actual { background: linear-gradient(180deg, var(--brand-50) 0%, var(--bg-section) 40%); border-color: var(--brand-700); }
+.compare-card.actual::before { background: var(--brand-700); }
+.compare-card h3 {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.compare-card.actual h3 { color: var(--brand-800); }
+.compare-card .period { font-size: 11.5px; color: var(--text-faint); margin-bottom: 18px; font-weight: 500; }
+.compare-stat {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 0.7fr;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px dashed var(--hairline);
+  align-items: center;
+  font-size: 13px;
+}
+.compare-stat:last-child { border-bottom: none; }
+.compare-stat .nm { color: var(--text-muted); font-weight: 500; }
+.compare-stat .vl { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; color: var(--brand-900); }
+.compare-stat .pc { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: var(--r-pill); text-align: center; }
+
+/* ============ CREATIVE SPOTLIGHT ============ */
+.spotlight { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+@media (max-width: 900px) { .spotlight { grid-template-columns: 1fr; } }
+.spotlight-card {
+  background: linear-gradient(135deg, #F0F9E6 0%, #FCFBE3 100%);
+  border-radius: var(--r-lg);
+  padding: 24px 26px;
+  border: 1px solid var(--brand-700);
+  position: relative;
+  box-shadow: var(--shadow-md);
+}
+.spotlight-card.runner {
+  background: linear-gradient(135deg, var(--brand-50) 0%, #E6F4ED 100%);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+.spotlight-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--border);
+}
+.spotlight-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--lime-500);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: var(--brand-800);
+  padding: 5px 14px;
+  border-radius: var(--r-pill);
+  box-shadow: 0 2px 6px rgba(13,61,45,0.20);
+}
+.spotlight-card.runner .spotlight-title { color: #FFFFFF; background: var(--brand-700); }
+.spotlight-metric {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--bg-section);
+  color: var(--brand-800);
+  border: 1px solid var(--border-strong);
+}
+.spotlight-post-id {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--brand-900);
+  margin-bottom: 3px;
+  letter-spacing: -0.03em;
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  text-transform: uppercase;
+}
+.spotlight-post-title { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.45; }
+.spotlight-meta { display: flex; gap: 8px; font-size: 11.5px; color: var(--text-muted); margin-bottom: 16px; flex-wrap: wrap; }
+.spotlight-meta span {
+  background: rgba(255, 255, 255, 0.7);
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-weight: 600;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.spotlight-section { margin-top: 14px; }
+.spotlight-section h5 {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--brand-800);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.spotlight-list { list-style: none; padding: 0; margin: 0; }
+.spotlight-list li {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  padding: 6px 0 6px 20px;
+  position: relative;
+  line-height: 1.55;
+}
+.spotlight-list li::before {
+  content: '';
+  position: absolute;
+  left: 4px; top: 13px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--brand-700);
+}
+.spotlight-card.runner .spotlight-list li::before { background: var(--info); }
+.spotlight-list li b { color: var(--brand-900); font-weight: 700; }
+.spotlight-lesson {
+  background: rgba(255, 255, 255, 0.65);
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  margin-top: 16px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  border-left: 3px solid var(--brand-700);
+  line-height: 1.6;
+}
+.spotlight-card.runner .spotlight-lesson { border-left-color: var(--info); }
+.spotlight-lesson b { color: var(--brand-800); font-weight: 700; }
+.spotlight-card.runner .spotlight-lesson b { color: var(--info); }
+
+/* ============ TABS ============ */
+.tabs {
+  display: flex;
+  gap: 2px;
+  background: var(--bg-cream);
+  padding: 5px;
+  border-radius: var(--r-pill);
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  align-self: flex-start;
+  width: fit-content;
+}
+.tabs button {
+  background: transparent;
+  border: none;
+  padding: 9px 22px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: var(--r-pill);
+  transition: all 0.15s ease;
+  font-family: inherit;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.tabs button.active {
+  color: var(--lime-500);
+  background: var(--brand-800);
+  box-shadow: 0 2px 8px rgba(13,61,45,0.25);
+}
+.tabs button:hover:not(.active) { color: var(--brand-900); background: var(--bg-section); }
+
+/* ============ FOOTER ============ */
+.footer { text-align: center; color: var(--text-muted); font-size: 12px; padding: 28px 0 8px; font-weight: 500; }
+.footer .pmax { font-weight: 800; color: var(--brand-700); }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+  <div class="header-inner">
+    <div class="brand-line">
+      <div class="brand-row">
+        <div class="logo-box">VCB × PMAX</div>
+      </div>
+      <h1>MeGO Launching<br><span class="accent">Performance Report</span></h1>
+      <div class="sub">Facebook campaign · 17/04 → 27/05/2026 · Cập nhật <span id="upd"></span></div>
+    </div>
+    <div class="toggle-bar" id="periodToggle">
+      <button data-period="all" class="active">CTD (All)</button>
+      <button data-period="apr">Launching</button>
+      <button data-period="may">Extension</button>
+    </div>
+  </div>
+</div>
+
+<div class="filters">
+  <div class="filter-group"><label>Audience</label>
+    <select id="filterAudience">
+      <option value="all">Tất cả audience</option>
+      <option value="Green life1835">Green life 18-35</option>
+      <option value="Green life3550">Green life 35-50</option>
+      <option value="Metro1835">Metro 18-35</option>
+    </select>
+  </div>
+  <div class="filter-group"><label>Objective</label>
+    <select id="filterObjective">
+      <option value="all">Tất cả objective</option>
+      <option value="REACH">Reach</option>
+      <option value="ENGAGEMENT">Engagement</option>
+      <option value="VIEW">Thruplay</option>
+    </select>
+  </div>
+  <div class="filter-group"><label>Post</label>
+    <select id="filterPost"><option value="all">Tất cả post</option></select>
+  </div>
+  <button class="filter-reset" id="resetFilter">Reset</button>
+  <div class="spacer"></div>
+  <div class="tip">Filter áp dụng cho toàn bộ dashboard</div>
+</div>
+
+<!-- ===== 1. OVERVIEW ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">1</span> Overview Performance</div>
+    <div class="section-desc">Tổng quan chiến dịch: Spend, Reach, Engagement, Thruplay so với KPI.</div>
+  </div>
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="chart-block">
+    <div class="chart-title">Phân bổ Spend theo Objective</div>
+    <div class="chart-question">Ngân sách thực tế đang được phân bổ ra sao giữa 3 objective?</div>
+    <div class="chart-wrap pie"><canvas id="chartOverview"></canvas></div>
+  </div>
+
+  <div class="table-title">Tóm tắt KPI vs Actual</div>
+  <div class="table-wrap"><table id="tableOverview"><thead><tr>
+    <th>Chỉ số</th><th class="num">KPI</th><th class="num">Actual</th><th class="num">Achievement</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <div class="insight-box">
+    <div class="insight-title">🔎 Insight & Đề xuất</div>
+    <div class="insight-grid" id="insightOverview"></div>
+  </div>
+</div>
+
+<!-- ===== 2. CTD vs TOTAL (no chart) ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">2</span> Campaign-to-Date vs Total Campaign</div>
+    <div class="section-desc">Đối chiếu thực tế với kế hoạch tổng theo từng objective.</div>
+  </div>
+
+  <div class="table-title" id="ctdTableTitle">So sánh chi tiết · Plan vs Campaign-to-Date</div>
+  <div class="table-wrap"><table id="tableCTD"><thead><tr>
+    <th>Objective</th><th class="num">Plan Budget</th><th class="num">Actual Spend</th><th class="num">Spend %</th><th class="num">Plan Qty</th><th class="num">Actual Qty</th><th class="num">Qty %</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <div class="insight-box">
+    <div class="insight-title">🔎 Insight & Đề xuất</div>
+    <div class="insight-grid" id="insightCTD"></div>
+  </div>
+</div>
+
+<!-- ===== 3. BY POST (split by Objective + Creative Quality) ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">3</span> Breakdown by Post — Creative Quality theo Objective</div>
+    <div class="section-desc">Mỗi objective có những post nào, creative quality ra sao theo bộ chỉ số phù hợp (ER%, PIR, VR%, CTR…).</div>
+  </div>
+
+  <div class="tabs" id="postTabs">
+    <button data-obj="REACH" class="active">Reach Posts</button>
+    <button data-obj="ENGAGEMENT">Engagement Posts</button>
+    <button data-obj="VIEW">Thruplay Posts</button>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title" id="postChartTitle"></div>
+    <div class="chart-question" id="postChartQ"></div>
+    <div class="chart-wrap tall"><canvas id="chartPost"></canvas></div>
+    <div style="margin-top:10px;font-size:11px;color:var(--text-soft)" id="postChartLegend"></div>
+  </div>
+
+  <div class="table-title" id="postTableTitle"></div>
+  <div class="table-wrap"><table id="tablePost"><thead><tr id="postTableHead"></tr></thead><tbody></tbody></table></div>
+
+  <div id="creativeSpotlight"></div>
+
+  <div class="insight-box">
+    <div class="insight-title">🔎 Insight & Đề xuất Creative Quality</div>
+    <div class="insight-grid" id="insightPost"></div>
+  </div>
+</div>
+
+<!-- ===== 4. BY AUDIENCE (with pool size) ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">4</span> Breakdown by Audience — so sánh % Reach với Pool Size</div>
+    <div class="section-desc">Mức độ khai thác (saturation) của từng tệp: đã reach được bao nhiêu so với potential pool.</div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">% Reach Saturation theo Audience</div>
+    <div class="chart-question">Mỗi tệp đã được reach bao nhiêu % so với potential audience pool (lấy mid-point)?</div>
+    <div class="chart-wrap"><canvas id="chartAud"></canvas></div>
+  </div>
+
+  <div class="table-title">Chi tiết theo Audience</div>
+  <div class="table-wrap"><table id="tableAud"><thead><tr>
+    <th>Audience</th>
+    <th class="num">Pool Size</th>
+    <th class="num">Total Reach</th>
+    <th class="num">% Reach</th>
+    <th class="num">Spend (đ)</th>
+    <th class="num">Impression</th>
+    <th class="num">CPM (đ)</th>
+    <th class="num">Frequency</th>
+  </tr></thead><tbody></tbody></table></div>
+
+  <div class="insight-box">
+    <div class="insight-title">🔎 Insight & Đề xuất theo Audience</div>
+    <div class="insight-grid" id="insightAud"></div>
+  </div>
+</div>
+
+<!-- ===== 5. DAILY (chart only) ===== -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title"><span class="section-num">5</span> Daily Trend</div>
+    <div class="section-desc">Pacing chi tiêu lũy kế so với kế hoạch tuyến tính.</div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">Actual Spend theo từng ngày — chia theo Objective</div>
+    <div class="chart-question">Ngày nào chi nhiều, ngày nào chi ít? Mỗi ngày tiền đi vào mục tiêu nào (Reach/Engagement/Thruplay) bao nhiêu?</div>
+    <div class="chart-wrap"><canvas id="chartDaily"></canvas></div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-title">Daily Performance by Objective</div>
+    <div class="chart-question">Mỗi ngày, mỗi mục tiêu deliver được bao nhiêu kết quả? Đỉnh hiệu suất rơi vào ngày nào?</div>
+
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin:8px 0 6px;display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#007934;display:inline-block;"></span>Reach — Impression theo từng ngày</div>
+    <div class="chart-wrap short"><canvas id="chartDailyR"></canvas></div>
+
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin:14px 0 6px;display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#2997ff;display:inline-block;"></span>Engagement — Lượt tương tác theo từng ngày</div>
+    <div class="chart-wrap short"><canvas id="chartDailyE"></canvas></div>
+
+    <div style="font-size:12px;font-weight:700;color:var(--text);margin:14px 0 6px;display:flex;align-items:center;gap:6px;"><span style="width:10px;height:10px;border-radius:50%;background:#f5a623;display:inline-block;"></span>Thruplay — Lượt xem hết video theo từng ngày</div>
+    <div class="chart-wrap short"><canvas id="chartDailyV"></canvas></div>
+  </div>
+
+  <div class="insight-box">
+    <div class="insight-title">🔎 Insight & Đề xuất Daily Trend</div>
+    <div class="insight-grid" id="insightDaily"></div>
+  </div>
+</div>
+
+<div class="footer">
+  Dashboard built by <span class="pmax">PMAX</span> · VCB MeGO Launching Campaign · 2026
+</div>
+
+</div>
+
+<script>
+// ==================== DATA ====================
+const RAW = [["2026-04-17","ENGAGEMENT","POST01","Green life1835","Green life",1835,"Tính năng",31558,1924,1580,113,0,239],["2026-04-17","ENGAGEMENT","POST01","Green life3550","Green life",3550,"Tính năng",6970,346,305,25,0,55],["2026-04-17","ENGAGEMENT","POST01","Metro1835","Metro",1835,"Tính năng",10137,595,529,40,0,70],["2026-04-17","ENGAGEMENT","POST02","Green life1835","Green life",1835,"Tính năng",22376,392,355,30,0,31],["2026-04-17","ENGAGEMENT","POST02","Green life3550","Green life",3550,"Tính năng",18198,242,199,35,0,38],["2026-04-17","ENGAGEMENT","POST02","Metro1835","Metro",1835,"Tính năng",11843,114,102,14,0,11],["2026-04-17","ENGAGEMENT","POST03","Green life1835","Green life",1835,"Green life",33655,505,449,63,0,65],["2026-04-17","ENGAGEMENT","POST03","Green life3550","Green life",3550,"Green life",23547,407,338,44,0,47],["2026-04-17","ENGAGEMENT","POST04","Green life1835","Green life",1835,"Ưu đãi metro",25625,601,524,38,0,60],["2026-04-17","ENGAGEMENT","POST04","Green life3550","Green life",3550,"Ưu đãi metro",19532,283,244,33,0,42],["2026-04-17","ENGAGEMENT","POST04","Metro1835","Metro",1835,"Ưu đãi metro",10323,299,261,15,0,28],["2026-04-17","ENGAGEMENT","POST08","Green life1835","Green life",1835,"Tính năng",23560,237,211,30,0,29],["2026-04-17","ENGAGEMENT","POST08","Green life3550","Green life",3550,"Tính năng",19936,145,115,28,0,27],["2026-04-17","ENGAGEMENT","POST08","Metro1835","Metro",1835,"Tính năng",12565,89,82,14,0,11],["2026-04-17","ENGAGEMENT","POST09","Green life1835","Green life",1835,"Tính năng",15141,245,227,19,0,26],["2026-04-17","ENGAGEMENT","POST09","Green life3550","Green life",3550,"Tính năng",25160,234,198,44,0,46],["2026-04-17","ENGAGEMENT","POST09","Metro1835","Metro",1835,"Tính năng",11224,102,97,15,0,16],["2026-04-17","ENGAGEMENT","POST11","Green life1835","Green life",1835,"Tính năng",9067,418,389,178,28,6],["2026-04-17","ENGAGEMENT","POST11","Green life3550","Green life",3550,"Tính năng",10967,434,411,206,54,7],["2026-04-17","ENGAGEMENT","POST11","Metro1835","Metro",1835,"Tính năng",26182,1078,1078,355,60,12],["2026-04-17","REACH","POST01","Green life1835","Green life",1835,"Tính năng",60546,9610,9574,15,0,27],["2026-04-17","REACH","POST01","Green life3550","Green life",3550,"Tính năng",15802,2554,2554,0,0,2],["2026-04-17","REACH","POST01","Metro1835","Metro",1835,"Tính năng",21800,3543,3513,2,0,4],["2026-04-17","REACH","POST02","Green life1835","Green life",1835,"Tính năng",31825,6510,6495,1,0,1],["2026-04-17","REACH","POST02","Green life3550","Green life",3550,"Tính năng",43516,9089,8984,1,0,2],["2026-04-17","REACH","POST02","Metro1835","Metro",1835,"Tính năng",22327,4671,4619,3,0,8],["2026-04-17","REACH","POST03","Green life1835","Green life",1835,"Green life",63128,13321,13070,8,0,33],["2026-04-17","REACH","POST03","Green life3550","Green life",3550,"Green life",39903,8137,8039,2,0,12],["2026-04-17","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",55775,19204,19194,6,0,12],["2026-04-17","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",18271,4501,4501,0,0,0],["2026-04-17","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",23962,5446,5421,0,0,5],["2026-04-17","REACH","POST08","Green life1835","Green life",1835,"Tính năng",40698,8198,8001,2,0,7],["2026-04-17","REACH","POST08","Green life3550","Green life",3550,"Tính năng",26395,5650,5650,0,0,3],["2026-04-17","REACH","POST08","Metro1835","Metro",1835,"Tính năng",31510,6440,6329,6,0,19],["2026-04-17","REACH","POST09","Green life1835","Green life",1835,"Tính năng",44561,10249,10249,4,0,19],["2026-04-17","REACH","POST09","Green life3550","Green life",3550,"Tính năng",28347,6036,5882,1,0,8],["2026-04-17","REACH","POST09","Metro1835","Metro",1835,"Tính năng",25627,5454,5284,6,0,21],["2026-04-17","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",64130,4035,3808,2771,1359,4],["2026-04-17","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",99234,3401,3256,2671,2097,8],["2026-04-17","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",274,72,72,50,14,0],["2026-04-17","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",99723,14823,14035,7639,2067,5],["2026-04-17","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",156404,5771,5491,4275,3302,8],["2026-04-17","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1168,313,313,168,27,1],["2026-04-17","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",3,1,1,1,0,0],["2026-04-18","ENGAGEMENT","POST01","Green life1835","Green life",1835,"Tính năng",52069,2773,2293,164,0,335],["2026-04-18","ENGAGEMENT","POST01","Green life3550","Green life",3550,"Tính năng",7695,426,367,20,0,42],["2026-04-18","ENGAGEMENT","POST01","Metro1835","Metro",1835,"Tính năng",15502,910,772,53,0,105],["2026-04-18","ENGAGEMENT","POST02","Green life1835","Green life",1835,"Tính năng",42720,959,872,40,0,55],["2026-04-18","ENGAGEMENT","POST02","Green life3550","Green life",3550,"Tính năng",55262,692,544,59,0,62],["2026-04-18","ENGAGEMENT","POST02","Metro1835","Metro",1835,"Tính năng",18445,424,371,15,0,23],["2026-04-18","ENGAGEMENT","POST03","Green life1835","Green life",1835,"Green life",68680,2430,2101,99,0,183],["2026-04-18","ENGAGEMENT","POST03","Green life3550","Green life",3550,"Green life",51387,913,788,79,0,97],["2026-04-18","ENGAGEMENT","POST04","Green life1835","Green life",1835,"Ưu đãi metro",53304,629,548,56,0,62],["2026-04-18","ENGAGEMENT","POST04","Green life3550","Green life",3550,"Ưu đãi metro",42087,395,300,52,0,58],["2026-04-18","ENGAGEMENT","POST04","Metro1835","Metro",1835,"Ưu đãi metro",22648,338,293,26,0,28],["2026-04-18","ENGAGEMENT","POST08","Green life1835","Green life",1835,"Tính năng",59346,966,838,63,0,79],["2026-04-18","ENGAGEMENT","POST08","Green life3550","Green life",3550,"Tính năng",34900,365,277,44,0,44],["2026-04-18","ENGAGEMENT","POST08","Metro1835","Metro",1835,"Tính năng",19281,344,303,22,0,23],["2026-04-18","ENGAGEMENT","POST09","Green life1835","Green life",1835,"Tính năng",51368,1226,1074,50,0,84],["2026-04-18","ENGAGEMENT","POST09","Green life3550","Green life",3550,"Tính năng",50597,910,776,66,0,80],["2026-04-18","ENGAGEMENT","POST09","Metro1835","Metro",1835,"Tính năng",19370,540,468,22,0,37],["2026-04-18","ENGAGEMENT","POST11","Green life1835","Green life",1835,"Tính năng",176958,16216,15721,8234,1400,137],["2026-04-18","ENGAGEMENT","POST11","Green life3550","Green life",3550,"Tính năng",267211,23979,23824,12328,2100,195],["2026-04-18","ENGAGEMENT","POST11","Metro1835","Metro",1835,"Tính năng",156134,14135,14082,7022,1208,100],["2026-04-18","ENGAGEMENT","POST12","Green life1835","Green life",1835,"Tính năng",23102,1981,1945,687,248,26],["2026-04-18","ENGAGEMENT","POST12","Green life3550","Green life",3550,"Tính năng",33142,2853,2796,1265,287,30],["2026-04-18","ENGAGEMENT","POST12","Metro1835","Metro",1835,"Tính năng",8265,747,747,279,75,8],["2026-04-18","REACH","POST01","Green life1835","Green life",1835,"Tính năng",100570,16991,16513,11,0,29],["2026-04-18","REACH","POST01","Green life3550","Green life",3550,"Tính năng",13798,2323,2323,0,0,1],["2026-04-18","REACH","POST01","Metro1835","Metro",1835,"Tính năng",26341,4399,4294,1,0,4],["2026-04-18","REACH","POST02","Green life1835","Green life",1835,"Tính năng",75318,14221,14221,5,0,10],["2026-04-18","REACH","POST02","Green life3550","Green life",3550,"Tính năng",46817,7975,7975,1,0,1],["2026-04-18","REACH","POST02","Metro1835","Metro",1835,"Tính năng",31696,5457,5315,0,0,6],["2026-04-18","REACH","POST03","Green life1835","Green life",1835,"Green life",95031,16454,16375,10,0,49],["2026-04-18","REACH","POST03","Green life3550","Green life",3550,"Green life",48221,8559,8491,3,0,8],["2026-04-18","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",78485,14427,14044,6,0,15],["2026-04-18","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",30215,5548,5548,0,0,0],["2026-04-18","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",39341,7065,6856,2,0,11],["2026-04-18","REACH","POST08","Green life1835","Green life",1835,"Tính năng",140677,32521,30919,1,0,8],["2026-04-18","REACH","POST08","Green life3550","Green life",3550,"Tính năng",19552,3487,3487,0,0,2],["2026-04-18","REACH","POST08","Metro1835","Metro",1835,"Tính năng",25925,4686,4491,1,0,3],["2026-04-18","REACH","POST09","Green life1835","Green life",1835,"Tính năng",61159,10328,10181,6,0,22],["2026-04-18","REACH","POST09","Green life3550","Green life",3550,"Tính năng",74642,17110,16587,1,0,13],["2026-04-18","REACH","POST09","Metro1835","Metro",1835,"Tính năng",26391,4689,4689,2,0,15],["2026-04-18","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",53956,2125,1842,1701,1179,5],["2026-04-18","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",79524,2021,1487,1856,1720,0],["2026-04-18","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",8420,525,504,373,190,0],["2026-04-18","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",4000,998,966,567,108,0],["2026-04-18","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",6320,373,348,254,162,2],["2026-04-18","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",7255,695,676,449,195,0],["2026-04-18","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",60489,3201,2815,2198,1302,1],["2026-04-18","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",135956,3473,2525,3184,2967,4],["2026-04-18","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",14370,523,516,421,326,2],["2026-04-18","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",3791,1309,1275,667,98,0],["2026-04-18","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1664,356,350,191,39,0],["2026-04-18","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",4149,1298,1264,662,110,1],["2026-04-19","ENGAGEMENT","POST01","Green life1835","Green life",1835,"Tính năng",46490,3518,2963,150,0,319],["2026-04-19","ENGAGEMENT","POST01","Green life3550","Green life",3550,"Tính năng",7060,396,344,25,0,55],["2026-04-19","ENGAGEMENT","POST01","Metro1835","Metro",1835,"Tính năng",16265,1342,1164,59,0,125],["2026-04-19","ENGAGEMENT","POST02","Green life1835","Green life",1835,"Tính năng",38619,783,623,40,0,54],["2026-04-19","ENGAGEMENT","POST02","Green life3550","Green life",3550,"Tính năng",43924,660,439,50,0,53],["2026-04-19","ENGAGEMENT","POST02","Metro1835","Metro",1835,"Tính năng",22400,450,344,19,0,22],["2026-04-19","ENGAGEMENT","POST03","Green life1835","Green life",1835,"Green life",67034,2871,2572,105,0,180],["2026-04-19","ENGAGEMENT","POST03","Green life3550","Green life",3550,"Green life",37248,1002,855,52,0,66],["2026-04-19","ENGAGEMENT","POST04","Green life1835","Green life",1835,"Ưu đãi metro",45761,752,625,46,0,44],["2026-04-19","ENGAGEMENT","POST04","Green life3550","Green life",3550,"Ưu đãi metro",42263,348,281,53,0,52],["2026-04-19","ENGAGEMENT","POST04","Metro1835","Metro",1835,"Ưu đãi metro",17207,345,295,18,0,32],["2026-04-19","ENGAGEMENT","POST08","Green life1835","Green life",1835,"Tính năng",46270,1538,1438,48,0,84],["2026-04-19","ENGAGEMENT","POST08","Green life3550","Green life",3550,"Tính năng",38918,524,417,51,0,57],["2026-04-19","ENGAGEMENT","POST08","Metro1835","Metro",1835,"Tính năng",19325,349,308,16,0,14],["2026-04-19","ENGAGEMENT","POST09","Green life1835","Green life",1835,"Tính năng",43426,880,789,45,0,59],["2026-04-19","ENGAGEMENT","POST09","Green life3550","Green life",3550,"Tính năng",47745,692,572,54,0,63],["2026-04-19","ENGAGEMENT","POST09","Metro1835","Metro",1835,"Tính năng",15652,643,593,15,0,29],["2026-04-19","ENGAGEMENT","POST11","Green life1835","Green life",1835,"Tính năng",54167,5344,5344,2706,415,37],["2026-04-19","ENGAGEMENT","POST11","Green life3550","Green life",3550,"Tính năng",150118,13662,13607,6849,1146,101],["2026-04-19","ENGAGEMENT","POST11","Metro1835","Metro",1835,"Tính năng",35198,3716,3716,1814,293,23],["2026-04-19","ENGAGEMENT","POST12","Green life1835","Green life",1835,"Tính năng",21155,1681,1634,618,222,35],["2026-04-19","ENGAGEMENT","POST12","Green life3550","Green life",3550,"Tính năng",42478,3924,3765,1763,382,36],["2026-04-19","ENGAGEMENT","POST12","Metro1835","Metro",1835,"Tính năng",11679,1000,974,388,113,23],["2026-04-19","REACH","POST01","Green life1835","Green life",1835,"Tính năng",46699,7224,7151,8,0,18],["2026-04-19","REACH","POST01","Green life1835","Green life",1835,"Tính năng",168,39,39,0,0,0],["2026-04-19","REACH","POST01","Green life3550","Green life",3550,"Tính năng",3739,569,559,1,0,3],["2026-04-19","REACH","POST01","Green life3550","Green life",3550,"Tính năng",144,30,30,0,0,0],["2026-04-19","REACH","POST01","Metro1835","Metro",1835,"Tính năng",8887,1391,1391,1,0,5],["2026-04-19","REACH","POST01","Metro1835","Metro",1835,"Tính năng",96,21,20,0,0,0],["2026-04-19","REACH","POST01","Green life1835","Green life",1835,"Tính năng",231,55,54,0,0,0],["2026-04-19","REACH","POST01","Green life3550","Green life",3550,"Tính năng",161,37,37,0,0,0],["2026-04-19","REACH","POST01","Metro1835","Metro",1835,"Tính năng",293,52,52,0,0,0],["2026-04-19","REACH","POST02","Green life1835","Green life",1835,"Tính năng",15508,2615,2565,0,0,0],["2026-04-19","REACH","POST02","Green life1835","Green life",1835,"Tính năng",4151,2984,2973,0,0,0],["2026-04-19","REACH","POST02","Green life3550","Green life",3550,"Tính năng",7946,1847,1823,0,0,0],["2026-04-19","REACH","POST02","Green life3550","Green life",3550,"Tính năng",4241,2939,2938,0,0,0],["2026-04-19","REACH","POST02","Metro1835","Metro",1835,"Tính năng",28028,5860,5860,1,0,4],["2026-04-19","REACH","POST02","Metro1835","Metro",1835,"Tính năng",4902,2940,2940,0,0,3],["2026-04-19","REACH","POST02","Green life1835","Green life",1835,"Tính năng",12558,5488,5304,0,0,1],["2026-04-19","REACH","POST02","Green life3550","Green life",3550,"Tính năng",14765,6619,6292,0,0,0],["2026-04-19","REACH","POST02","Metro1835","Metro",1835,"Tính năng",10819,4673,4577,0,0,1],["2026-04-19","REACH","POST03","Green life1835","Green life",1835,"Green life",39106,6255,5970,6,0,20],["2026-04-19","REACH","POST03","Green life1835","Green life",1835,"Green life",5183,2773,2770,0,0,2],["2026-04-19","REACH","POST03","Green life3550","Green life",3550,"Green life",19120,3568,3546,1,0,6],["2026-04-19","REACH","POST03","Green life3550","Green life",3550,"Green life",4070,2093,2038,0,0,0],["2026-04-19","REACH","POST03","Green life1835","Green life",1835,"Green life",13081,5773,5403,0,0,3],["2026-04-19","REACH","POST03","Green life3550","Green life",3550,"Green life",13794,6311,6041,0,0,1],["2026-04-19","REACH","POST03","Metro1835","Metro",1835,"Green life",22456,8399,7873,0,0,0],["2026-04-19","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",39015,9741,9688,5,0,8],["2026-04-19","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",6916,3389,3361,0,0,0],["2026-04-19","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",660,134,131,0,0,1],["2026-04-19","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",4399,3093,3055,0,0,0],["2026-04-19","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",6153,1691,1688,1,0,1],["2026-04-19","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",4873,2838,2634,2,0,2],["2026-04-19","REACH","POST08","Green life1835","Green life",1835,"Tính năng",29554,5827,5759,2,0,4],["2026-04-19","REACH","POST08","Green life1835","Green life",1835,"Tính năng",4343,2882,2781,0,0,0],["2026-04-19","REACH","POST08","Green life3550","Green life",3550,"Tính năng",8530,1981,1897,1,0,1],["2026-04-19","REACH","POST08","Green life3550","Green life",3550,"Tính năng",4266,2862,2862,0,0,0],["2026-04-19","REACH","POST08","Metro1835","Metro",1835,"Tính năng",17207,3529,3502,2,0,6],["2026-04-19","REACH","POST08","Metro1835","Metro",1835,"Tính năng",4554,2791,2715,0,0,0],["2026-04-19","REACH","POST09","Green life1835","Green life",1835,"Tính năng",15081,2518,2496,3,0,6],["2026-04-19","REACH","POST09","Green life1835","Green life",1835,"Tính năng",13092,11164,10515,1,0,0],["2026-04-19","REACH","POST09","Green life3550","Green life",3550,"Tính năng",6538,1085,1076,0,0,1],["2026-04-19","REACH","POST09","Green life3550","Green life",3550,"Tính năng",22800,19395,18952,0,0,1],["2026-04-19","REACH","POST09","Metro1835","Metro",1835,"Tính năng",16266,3337,3333,0,0,3],["2026-04-19","REACH","POST09","Metro1835","Metro",1835,"Tính năng",3390,2876,2787,0,0,0],["2026-04-19","REACH","POST09","Green life1835","Green life",1835,"Tính năng",12760,5595,5520,0,0,1],["2026-04-19","REACH","POST09","Green life3550","Green life",3550,"Tính năng",13363,5737,5447,0,0,0],["2026-04-19","REACH","POST09","Metro1835","Metro",1835,"Tính năng",8194,3371,3326,0,0,0],["2026-04-19","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",28953,909,736,773,598,2],["2026-04-19","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",50840,1155,829,1069,1005,2],["2026-04-19","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",8085,318,295,252,173,0],["2026-04-19","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",3153,845,829,505,96,1],["2026-04-19","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",361,72,71,46,14,0],["2026-04-19","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",3150,795,769,499,93,0],["2026-04-19","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",998,271,271,157,32,0],["2026-04-19","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",26272,1004,953,803,692,6],["2026-04-19","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",31922,1277,1141,990,845,8],["2026-04-19","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",11530,583,547,405,256,0],["2026-04-19","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",65021,1925,1648,1644,1428,2],["2026-04-19","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",11839,434,396,338,271,3],["2026-04-19","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",3396,1363,1322,693,95,1],["2026-04-19","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",409,108,106,67,14,0],["2026-04-19","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",3051,1147,1138,582,82,1],["2026-04-19","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1274,399,393,214,33,0],["2026-04-19","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1483,317,299,198,39,1],["2026-04-19","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",2899,412,411,220,79,2],["2026-04-20","ENGAGEMENT","POST01","Green life1835","Green life",1835,"Tính năng",41737,3274,2937,130,0,244],["2026-04-20","ENGAGEMENT","POST01","Green life3550","Green life",3550,"Tính năng",7814,371,344,20,0,38],["2026-04-20","ENGAGEMENT","POST01","Metro1835","Metro",1835,"Tính năng",16349,1253,1154,46,0,99],["2026-04-20","ENGAGEMENT","POST02","Green life1835","Green life",1835,"Tính năng",45275,1086,826,43,0,65],["2026-04-20","ENGAGEMENT","POST02","Green life3550","Green life",3550,"Tính năng",35014,756,516,28,0,35],["2026-04-20","ENGAGEMENT","POST02","Metro1835","Metro",1835,"Tính năng",18507,508,406,16,0,21],["2026-04-20","ENGAGEMENT","POST03","Green life1835","Green life",1835,"Green life",73573,3351,3074,125,0,215],["2026-04-20","ENGAGEMENT","POST03","Green life3550","Green life",3550,"Green life",28502,731,640,62,0,74],["2026-04-20","ENGAGEMENT","POST04","Green life1835","Green life",1835,"Ưu đãi metro",49531,1114,1003,60,0,83],["2026-04-20","ENGAGEMENT","POST04","Green life3550","Green life",3550,"Ưu đãi metro",30093,474,355,39,0,42],["2026-04-20","ENGAGEMENT","POST04","Metro1835","Metro",1835,"Ưu đãi metro",18558,635,515,19,0,44],["2026-04-20","ENGAGEMENT","POST08","Green life1835","Green life",1835,"Tính năng",40784,792,713,44,0,61],["2026-04-20","ENGAGEMENT","POST08","Green life3550","Green life",3550,"Tính năng",39803,411,331,54,0,55],["2026-04-20","ENGAGEMENT","POST08","Metro1835","Metro",1835,"Tính năng",15242,225,198,15,0,14],["2026-04-20","ENGAGEMENT","POST09","Green life1835","Green life",1835,"Tính năng",39903,430,367,40,0,39],["2026-04-20","ENGAGEMENT","POST09","Green life3550","Green life",3550,"Tính năng",45822,411,321,57,0,54],["2026-04-20","ENGAGEMENT","POST09","Metro1835","Metro",1835,"Tính năng",15982,229,200,15,0,17],["2026-04-20","ENGAGEMENT","POST12","Green life1835","Green life",1835,"Tính năng",18969,1534,1493,541,191,26],["2026-04-20","ENGAGEMENT","POST12","Green life3550","Green life",3550,"Tính năng",38117,3566,3505,1570,305,26],["2026-04-20","ENGAGEMENT","POST12","Metro1835","Metro",1835,"Tính năng",16518,1420,1408,478,154,18],["2026-04-20","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1096,156,155,1,0,0],["2026-04-20","REACH","POST01","Green life3550","Green life",3550,"Tính năng",21,3,3,0,0,0],["2026-04-20","REACH","POST01","Metro1835","Metro",1835,"Tính năng",34,8,8,0,0,0],["2026-04-20","REACH","POST01","Green life1835","Green life",1835,"Tính năng",12147,2534,2449,8,1,9],["2026-04-20","REACH","POST01","Green life3550","Green life",3550,"Tính năng",2230,541,525,2,0,3],["2026-04-20","REACH","POST01","Metro1835","Metro",1835,"Tính năng",65623,12423,12226,15,0,35],["2026-04-20","REACH","POST02","Green life1835","Green life",1835,"Tính năng",1401,531,522,0,0,0],["2026-04-20","REACH","POST02","Green life3550","Green life",3550,"Tính năng",41385,14111,13892,0,0,0],["2026-04-20","REACH","POST02","Metro1835","Metro",1835,"Tính năng",1272,473,473,0,0,1],["2026-04-20","REACH","POST02","Green life1835","Green life",1835,"Tính năng",9907,3243,3064,0,0,0],["2026-04-20","REACH","POST02","Green life3550","Green life",3550,"Tính năng",2452,727,702,0,0,0],["2026-04-20","REACH","POST02","Metro1835","Metro",1835,"Tính năng",5796,1860,1791,0,0,0],["2026-04-20","REACH","POST03","Green life1835","Green life",1835,"Green life",4837,1231,1194,2,0,4],["2026-04-20","REACH","POST03","Green life3550","Green life",3550,"Green life",2484,639,639,0,0,0],["2026-04-20","REACH","POST03","Green life1835","Green life",1835,"Green life",9015,2954,2844,0,0,1],["2026-04-20","REACH","POST03","Green life3550","Green life",3550,"Green life",2910,869,832,0,0,1],["2026-04-20","REACH","POST03","Metro1835","Metro",1835,"Green life",983,301,301,0,0,0],["2026-04-20","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",49831,14653,14184,4,0,8],["2026-04-20","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",1549,458,450,0,0,0],["2026-04-20","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",1715,484,484,0,0,2],["2026-04-20","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",1436,469,469,0,0,0],["2026-04-20","REACH","POST08","Green life1835","Green life",1835,"Tính năng",4211,912,912,0,0,0],["2026-04-20","REACH","POST08","Green life3550","Green life",3550,"Tính năng",49265,15867,15324,0,0,3],["2026-04-20","REACH","POST08","Metro1835","Metro",1835,"Tính năng",10376,2172,2094,5,0,10],["2026-04-20","REACH","POST09","Green life1835","Green life",1835,"Tính năng",31458,10130,10130,3,0,3],["2026-04-20","REACH","POST09","Green life3550","Green life",3550,"Tính năng",8410,3540,3540,0,0,1],["2026-04-20","REACH","POST09","Metro1835","Metro",1835,"Tính năng",1135,660,660,0,0,0],["2026-04-20","REACH","POST09","Green life1835","Green life",1835,"Tính năng",1045,319,312,0,0,0],["2026-04-20","REACH","POST09","Green life3550","Green life",3550,"Tính năng",1159,319,309,0,0,0],["2026-04-20","REACH","POST09","Metro1835","Metro",1835,"Tính năng",892,283,283,0,0,0],["2026-04-20","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",1249,330,328,220,39,0],["2026-04-20","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",1335,257,249,160,39,0],["2026-04-20","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",920,276,276,173,34,0],["2026-04-20","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",1881,386,377,250,53,0],["2026-04-20","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",132134,6062,5722,4281,3527,26],["2026-04-20","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",26893,1189,1098,876,701,4],["2026-04-20","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1679,485,474,264,50,0],["2026-04-20","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1167,272,262,149,32,0],["2026-04-20","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1386,435,418,239,38,0],["2026-04-20","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1822,686,671,334,44,0],["2026-04-20","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1217,287,280,184,36,0],["2026-04-20","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",2305,215,213,136,54,1],["2026-04-21","ENGAGEMENT","POST01","Green life1835","Green life",1835,"Tính năng",19857,1017,937,61,0,107],["2026-04-21","ENGAGEMENT","POST01","Green life3550","Green life",3550,"Tính năng",4753,151,131,10,0,18],["2026-04-21","ENGAGEMENT","POST01","Metro1835","Metro",1835,"Tính năng",4418,298,287,15,0,32],["2026-04-21","ENGAGEMENT","POST02","Green life1835","Green life",1835,"Tính năng",23851,711,646,24,0,46],["2026-04-21","ENGAGEMENT","POST02","Green life3550","Green life",3550,"Tính năng",30718,563,444,41,0,47],["2026-04-21","ENGAGEMENT","POST02","Metro1835","Metro",1835,"Tính năng",9406,271,235,10,0,12],["2026-04-21","ENGAGEMENT","POST03","Green life1835","Green life",1835,"Green life",42764,2080,1940,65,0,140],["2026-04-21","ENGAGEMENT","POST03","Green life3550","Green life",3550,"Green life",17088,565,509,30,0,41],["2026-04-21","ENGAGEMENT","POST04","Green life1835","Green life",1835,"Ưu đãi metro",21375,776,686,26,0,50],["2026-04-21","ENGAGEMENT","POST04","Green life3550","Green life",3550,"Ưu đãi metro",24394,450,379,29,0,39],["2026-04-21","ENGAGEMENT","POST04","Metro1835","Metro",1835,"Ưu đãi metro",14107,535,494,15,0,38],["2026-04-21","ENGAGEMENT","POST08","Green life1835","Green life",1835,"Tính năng",24256,790,704,29,0,42],["2026-04-21","ENGAGEMENT","POST08","Green life3550","Green life",3550,"Tính năng",23291,385,341,25,0,29],["2026-04-21","ENGAGEMENT","POST08","Metro1835","Metro",1835,"Tính năng",9631,232,207,13,0,18],["2026-04-21","ENGAGEMENT","POST09","Green life1835","Green life",1835,"Tính năng",19609,367,319,20,0,30],["2026-04-21","ENGAGEMENT","POST09","Green life3550","Green life",3550,"Tính năng",28968,437,372,34,0,45],["2026-04-21","ENGAGEMENT","POST09","Metro1835","Metro",1835,"Tính năng",8980,200,178,12,0,18],["2026-04-21","ENGAGEMENT","POST12","Green life1835","Green life",1835,"Tính năng",9839,640,631,286,88,23],["2026-04-21","ENGAGEMENT","POST12","Green life3550","Green life",3550,"Tính năng",21908,1667,1650,782,154,15],["2026-04-21","ENGAGEMENT","POST12","Metro1835","Metro",1835,"Tính năng",9471,698,671,265,75,8],["2026-04-21","REACH","POST01","Green life1835","Green life",1835,"Tính năng",238,59,59,0,0,1],["2026-04-21","REACH","POST01","Green life3550","Green life",3550,"Tính năng",8,2,2,0,0,0],["2026-04-21","REACH","POST01","Metro1835","Metro",1835,"Tính năng",47,12,12,0,0,0],["2026-04-21","REACH","POST01","Green life1835","Green life",1835,"Tính năng",56,11,11,0,0,0],["2026-04-21","REACH","POST01","Green life3550","Green life",3550,"Tính năng",4,3,2,0,0,0],["2026-04-21","REACH","POST01","Metro1835","Metro",1835,"Tính năng",30,8,8,0,0,0],["2026-04-21","REACH","POST01","Green life1835","Green life",1835,"Tính năng",688,153,149,0,0,2],["2026-04-21","REACH","POST01","Green life3550","Green life",3550,"Tính năng",502,136,136,0,0,0],["2026-04-21","REACH","POST01","Metro1835","Metro",1835,"Tính năng",1059,119,119,0,0,0],["2026-04-21","REACH","POST02","Green life1835","Green life",1835,"Tính năng",19521,4797,4756,2,0,7],["2026-04-21","REACH","POST02","Green life3550","Green life",3550,"Tính năng",24347,4785,4608,1,0,6],["2026-04-21","REACH","POST02","Metro1835","Metro",1835,"Tính năng",8759,1911,1911,2,0,8],["2026-04-21","REACH","POST02","Green life1835","Green life",1835,"Tính năng",7993,2205,2156,0,0,2],["2026-04-21","REACH","POST02","Green life3550","Green life",3550,"Tính năng",3266,921,917,0,0,0],["2026-04-21","REACH","POST02","Metro1835","Metro",1835,"Tính năng",1606,474,468,0,0,0],["2026-04-21","REACH","POST03","Green life1835","Green life",1835,"Green life",9278,2748,2695,0,0,2],["2026-04-21","REACH","POST03","Green life3550","Green life",3550,"Green life",13556,3183,3178,0,0,0],["2026-04-21","REACH","POST03","Green life1835","Green life",1835,"Green life",4744,1349,1282,0,0,0],["2026-04-21","REACH","POST03","Green life3550","Green life",3550,"Green life",4891,1392,1358,0,0,0],["2026-04-21","REACH","POST03","Metro1835","Metro",1835,"Green life",1857,562,562,0,0,0],["2026-04-21","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",22763,5136,5087,2,0,3],["2026-04-21","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",6338,1523,1507,1,0,3],["2026-04-21","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",2838,733,724,0,0,3],["2026-04-21","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",2002,521,521,0,0,2],["2026-04-21","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",6477,2114,2020,0,0,0],["2026-04-21","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",6850,2183,2062,1,0,3],["2026-04-21","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",45808,15708,14873,3,0,8],["2026-04-21","REACH","POST07","Green life1835","Green life",1835,"Tính năng",20286,6593,6593,0,0,2],["2026-04-21","REACH","POST07","Green life3550","Green life",3550,"Tính năng",11225,4983,4844,1,0,2],["2026-04-21","REACH","POST07","Metro1835","Metro",1835,"Tính năng",13179,4023,3836,0,0,1],["2026-04-21","REACH","POST08","Green life1835","Green life",1835,"Tính năng",16853,4303,4291,1,0,2],["2026-04-21","REACH","POST08","Green life3550","Green life",3550,"Tính năng",9265,1827,1818,1,0,1],["2026-04-21","REACH","POST08","Metro1835","Metro",1835,"Tính năng",1983,405,405,0,0,0],["2026-04-21","REACH","POST08","Green life1835","Green life",1835,"Tính năng",70949,28746,27932,4,0,4],["2026-04-21","REACH","POST08","Green life3550","Green life",3550,"Tính năng",7041,2322,2138,1,0,2],["2026-04-21","REACH","POST08","Metro1835","Metro",1835,"Tính năng",4821,1504,1472,0,0,0],["2026-04-21","REACH","POST09","Green life1835","Green life",1835,"Tính năng",15787,3445,3361,3,0,8],["2026-04-21","REACH","POST09","Green life3550","Green life",3550,"Tính năng",5370,1261,1245,0,0,1],["2026-04-21","REACH","POST09","Metro1835","Metro",1835,"Tính năng",9672,2470,2429,0,0,1],["2026-04-21","REACH","POST09","Green life1835","Green life",1835,"Tính năng",2556,718,709,0,0,0],["2026-04-21","REACH","POST09","Green life3550","Green life",3550,"Tính năng",1110,309,302,0,0,0],["2026-04-21","REACH","POST09","Metro1835","Metro",1835,"Tính năng",6440,1916,1875,0,0,0],["2026-04-21","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",1802590,40885,17197,38804,37379,50],["2026-04-21","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",3165110,72873,29312,68870,66664,73],["2026-04-21","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",22030,714,600,619,474,2],["2026-04-21","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",1111,283,272,186,33,1],["2026-04-21","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",19200,763,727,596,508,3],["2026-04-21","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",15062,666,651,515,399,3],["2026-04-21","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",612746,14779,7794,13548,12783,17],["2026-04-21","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1341537,32417,17682,29770,28389,27],["2026-04-21","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",749929,17347,8040,16282,15606,16],["2026-04-21","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1034,403,390,200,26,0],["2026-04-21","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1541,304,292,187,39,0],["2026-04-21","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",2397,570,570,330,61,0],["2026-04-22","REACH","POST01","Green life1835","Green life",1835,"Tính năng",629,122,119,2,0,3],["2026-04-22","REACH","POST01","Green life3550","Green life",3550,"Tính năng",45,9,8,0,0,0],["2026-04-22","REACH","POST01","Metro1835","Metro",1835,"Tính năng",214,45,45,0,0,1],["2026-04-22","REACH","POST01","Green life1835","Green life",1835,"Tính năng",368,33,31,0,0,0],["2026-04-22","REACH","POST01","Green life3550","Green life",3550,"Tính năng",87,25,23,2,0,2],["2026-04-22","REACH","POST01","Metro1835","Metro",1835,"Tính năng",102,18,17,1,0,1],["2026-04-22","REACH","POST02","Green life1835","Green life",1835,"Tính năng",12062,2225,2212,0,0,4],["2026-04-22","REACH","POST02","Green life3550","Green life",3550,"Tính năng",33511,5804,5646,1,0,4],["2026-04-22","REACH","POST02","Metro1835","Metro",1835,"Tính năng",13026,2872,2848,1,0,1],["2026-04-22","REACH","POST02","Green life1835","Green life",1835,"Tính năng",8002,2073,2008,0,0,0],["2026-04-22","REACH","POST02","Green life3550","Green life",3550,"Tính năng",11875,2894,2802,0,0,1],["2026-04-22","REACH","POST02","Metro1835","Metro",1835,"Tính năng",20276,5255,5255,0,0,1],["2026-04-22","REACH","POST03","Green life1835","Green life",1835,"Green life",13014,3458,3380,2,0,4],["2026-04-22","REACH","POST03","Green life3550","Green life",3550,"Green life",10165,2043,2028,0,0,3],["2026-04-22","REACH","POST03","Green life1835","Green life",1835,"Green life",26811,6409,6321,1,0,3],["2026-04-22","REACH","POST03","Green life3550","Green life",3550,"Green life",12479,3060,3034,1,0,0],["2026-04-22","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",40451,7219,7057,4,0,15],["2026-04-22","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",16418,3104,3009,6,0,13],["2026-04-22","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",17569,3748,3683,1,0,3],["2026-04-22","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",18082,3899,3824,2,0,11],["2026-04-22","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",7400,1849,1794,1,0,1],["2026-04-22","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",220892,63466,59271,0,0,9],["2026-04-22","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",80827,23349,21964,3,0,8],["2026-04-22","REACH","POST06","Green life1835","Green life",1835,"Green life",42819,12539,12017,0,0,2],["2026-04-22","REACH","POST06","Green life3550","Green life",3550,"Green life",38479,11586,11189,0,0,2],["2026-04-22","REACH","POST07","Green life1835","Green life",1835,"Tính năng",15837,4038,3879,2,0,3],["2026-04-22","REACH","POST07","Green life3550","Green life",3550,"Tính năng",91856,25865,25171,12,8,0],["2026-04-22","REACH","POST07","Metro1835","Metro",1835,"Tính năng",4305,1108,1049,0,0,0],["2026-04-22","REACH","POST08","Green life1835","Green life",1835,"Tính năng",23760,4896,4784,1,0,6],["2026-04-22","REACH","POST08","Green life3550","Green life",3550,"Tính năng",44305,7863,7694,3,0,15],["2026-04-22","REACH","POST08","Metro1835","Metro",1835,"Tính năng",35466,6159,6083,9,0,14],["2026-04-22","REACH","POST08","Green life1835","Green life",1835,"Tính năng",214738,60021,57245,1,0,7],["2026-04-22","REACH","POST08","Green life3550","Green life",3550,"Tính năng",179929,51047,47568,1,0,4],["2026-04-22","REACH","POST08","Metro1835","Metro",1835,"Tính năng",14148,3617,3504,1,0,2],["2026-04-22","REACH","POST09","Green life1835","Green life",1835,"Tính năng",56321,10098,10098,18,0,58],["2026-04-22","REACH","POST09","Green life3550","Green life",3550,"Tính năng",33964,8170,8170,2,0,9],["2026-04-22","REACH","POST09","Metro1835","Metro",1835,"Tính năng",16831,3717,3643,2,0,1],["2026-04-22","REACH","POST09","Green life1835","Green life",1835,"Tính năng",6840,1832,1787,1,0,1],["2026-04-22","REACH","POST09","Green life3550","Green life",3550,"Tính năng",2250,562,535,0,0,1],["2026-04-22","REACH","POST09","Metro1835","Metro",1835,"Tính năng",1155,309,298,0,0,0],["2026-04-22","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",47,1,1,1,1,0],["2026-04-22","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",39,1,1,1,1,0],["2026-04-22","VIEW","POST11","Green life1835","Green life",1835,"Tính năng",2143,429,429,289,57,0],["2026-04-22","VIEW","POST11","Green life3550","Green life",3550,"Tính năng",4070,170,169,122,105,1],["2026-04-22","VIEW","POST11","Metro1835","Metro",1835,"Tính năng",4698,238,232,177,118,2],["2026-04-22","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",517681,13382,8177,11827,11013,19],["2026-04-22","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",2203307,60095,38202,51699,47049,87],["2026-04-22","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",525054,13050,7333,11860,11105,20],["2026-04-22","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",599,247,243,133,12,0],["2026-04-22","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",1792,302,293,169,45,0],["2026-04-22","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1886,391,391,231,49,0],["2026-04-23","REACH","POST01","Green life1835","Green life",1835,"Tính năng",245,50,48,0,0,0],["2026-04-23","REACH","POST01","Green life3550","Green life",3550,"Tính năng",12,4,4,0,0,0],["2026-04-23","REACH","POST01","Metro1835","Metro",1835,"Tính năng",75,17,17,0,0,0],["2026-04-23","REACH","POST01","Green life1835","Green life",1835,"Tính năng",42,12,12,0,0,0],["2026-04-23","REACH","POST01","Green life3550","Green life",3550,"Tính năng",15,5,5,0,0,0],["2026-04-23","REACH","POST01","Metro1835","Metro",1835,"Tính năng",33,10,10,0,0,0],["2026-04-23","REACH","POST02","Green life1835","Green life",1835,"Tính năng",9835,2586,2579,0,0,1],["2026-04-23","REACH","POST02","Green life3550","Green life",3550,"Tính năng",8823,2536,2468,0,0,0],["2026-04-23","REACH","POST02","Metro1835","Metro",1835,"Tính năng",20345,5423,5340,0,0,0],["2026-04-23","REACH","POST02","Green life1835","Green life",1835,"Tính năng",18011,4821,4748,0,0,0],["2026-04-23","REACH","POST02","Green life3550","Green life",3550,"Tính năng",13884,3844,3588,0,0,0],["2026-04-23","REACH","POST02","Metro1835","Metro",1835,"Tính năng",21292,5710,5565,0,0,1],["2026-04-23","REACH","POST03","Green life1835","Green life",1835,"Green life",21216,4999,4839,1,0,5],["2026-04-23","REACH","POST03","Green life3550","Green life",3550,"Green life",11770,3021,2838,0,0,2],["2026-04-23","REACH","POST03","Green life1835","Green life",1835,"Green life",30007,7601,7520,1,0,1],["2026-04-23","REACH","POST03","Green life3550","Green life",3550,"Green life",16442,4392,4168,0,0,0],["2026-04-23","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",16750,3829,3779,2,0,2],["2026-04-23","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",10246,2926,2926,0,0,0],["2026-04-23","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",8623,2615,2546,0,0,1],["2026-04-23","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",12653,3453,3453,2,0,2],["2026-04-23","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",30416,7964,7580,1,0,0],["2026-04-23","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",18924,5347,5095,0,0,1],["2026-04-23","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",12023,3511,3490,0,0,3],["2026-04-23","REACH","POST06","Green life1835","Green life",1835,"Green life",14677,4062,3748,0,0,1],["2026-04-23","REACH","POST06","Green life3550","Green life",3550,"Green life",5507,1656,1550,0,0,1],["2026-04-23","REACH","POST07","Green life1835","Green life",1835,"Tính năng",17862,4811,4723,1,0,0],["2026-04-23","REACH","POST07","Green life3550","Green life",3550,"Tính năng",17567,4919,4728,0,0,0],["2026-04-23","REACH","POST07","Metro1835","Metro",1835,"Tính năng",17698,4662,4494,0,0,1],["2026-04-23","REACH","POST08","Green life1835","Green life",1835,"Tính năng",26003,6409,6323,0,0,1],["2026-04-23","REACH","POST08","Green life3550","Green life",3550,"Tính năng",8389,2403,2403,0,0,0],["2026-04-23","REACH","POST08","Metro1835","Metro",1835,"Tính năng",7842,2396,2277,0,0,0],["2026-04-23","REACH","POST08","Green life1835","Green life",1835,"Tính năng",28933,7748,7452,1,0,0],["2026-04-23","REACH","POST08","Green life3550","Green life",3550,"Tính năng",17588,4635,4481,0,0,0],["2026-04-23","REACH","POST08","Metro1835","Metro",1835,"Tính năng",17368,4671,4488,0,0,3],["2026-04-23","REACH","POST09","Green life1835","Green life",1835,"Tính năng",21097,5214,5105,0,0,1],["2026-04-23","REACH","POST09","Green life3550","Green life",3550,"Tính năng",9245,2717,2717,0,0,0],["2026-04-23","REACH","POST09","Metro1835","Metro",1835,"Tính năng",15308,3946,3946,0,0,1],["2026-04-23","REACH","POST09","Green life1835","Green life",1835,"Tính năng",9120,2472,2425,0,0,0],["2026-04-23","REACH","POST09","Green life3550","Green life",3550,"Tính năng",8202,2280,2188,0,0,0],["2026-04-23","REACH","POST09","Metro1835","Metro",1835,"Tính năng",5279,1550,1518,0,0,0],["2026-04-23","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",369,26,26,18,9,0],["2026-04-23","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",445,19,19,11,8,0],["2026-04-23","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",126,20,20,11,0,0],["2026-04-23","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",736,208,206,131,17,0],["2026-04-23","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",59,12,12,9,2,1],["2026-04-23","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",93,15,15,8,2,0],["2026-04-24","REACH","POST01","Green life1835","Green life",1835,"Tính năng",133,37,37,1,0,2],["2026-04-24","REACH","POST01","Green life3550","Green life",3550,"Tính năng",66,7,7,0,0,0],["2026-04-24","REACH","POST01","Metro1835","Metro",1835,"Tính năng",26,7,7,0,0,0],["2026-04-24","REACH","POST01","Green life1835","Green life",1835,"Tính năng",19,6,6,0,0,0],["2026-04-24","REACH","POST01","Green life3550","Green life",3550,"Tính năng",16,6,6,0,0,0],["2026-04-24","REACH","POST01","Metro1835","Metro",1835,"Tính năng",17,5,3,0,0,0],["2026-04-24","REACH","POST02","Green life1835","Green life",1835,"Tính năng",14951,3702,3586,0,0,0],["2026-04-24","REACH","POST02","Green life3550","Green life",3550,"Tính năng",1249,328,317,0,0,0],["2026-04-24","REACH","POST02","Metro1835","Metro",1835,"Tính năng",5084,1442,1402,0,0,0],["2026-04-24","REACH","POST02","Green life1835","Green life",1835,"Tính năng",333094,107416,97864,2,0,8],["2026-04-24","REACH","POST02","Green life3550","Green life",3550,"Tính năng",50098,17007,15686,0,0,3],["2026-04-24","REACH","POST02","Metro1835","Metro",1835,"Tính năng",915,267,262,0,0,0],["2026-04-24","REACH","POST03","Green life1835","Green life",1835,"Green life",3585,838,834,0,0,0],["2026-04-24","REACH","POST03","Green life3550","Green life",3550,"Green life",2191,519,519,0,0,0],["2026-04-24","REACH","POST03","Green life1835","Green life",1835,"Green life",991,290,286,0,0,0],["2026-04-24","REACH","POST03","Green life3550","Green life",3550,"Green life",92032,30553,29618,0,0,6],["2026-04-24","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",11776,2994,2994,1,0,1],["2026-04-24","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",1062,275,275,0,0,0],["2026-04-24","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",1446,392,389,0,0,0],["2026-04-24","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",5089,1485,1485,4,0,4],["2026-04-24","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",37719,12793,12455,0,0,4],["2026-04-24","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",970,282,282,0,0,0],["2026-04-24","REACH","POST06","Green life1835","Green life",1835,"Green life",1203,354,349,1,0,1],["2026-04-24","REACH","POST06","Green life3550","Green life",3550,"Green life",82272,25877,24843,0,0,6],["2026-04-24","REACH","POST07","Green life1835","Green life",1835,"Tính năng",1013,291,286,1,1,0],["2026-04-24","REACH","POST07","Green life3550","Green life",3550,"Tính năng",864,245,242,1,0,0],["2026-04-24","REACH","POST07","Metro1835","Metro",1835,"Tính năng",850,248,246,0,0,0],["2026-04-24","REACH","POST08","Green life1835","Green life",1835,"Tính năng",15132,3792,3773,0,0,1],["2026-04-24","REACH","POST08","Green life3550","Green life",3550,"Tính năng",1019,269,263,0,0,0],["2026-04-24","REACH","POST08","Metro1835","Metro",1835,"Tính năng",1189,316,316,0,0,0],["2026-04-24","REACH","POST08","Green life1835","Green life",1835,"Tính năng",962,286,283,0,0,0],["2026-04-24","REACH","POST08","Green life3550","Green life",3550,"Tính năng",852,239,237,0,0,0],["2026-04-24","REACH","POST08","Metro1835","Metro",1835,"Tính năng",1047,313,305,0,0,0],["2026-04-24","REACH","POST09","Green life1835","Green life",1835,"Tính năng",2899,679,671,0,0,0],["2026-04-24","REACH","POST09","Green life3550","Green life",3550,"Tính năng",1785,422,396,0,0,0],["2026-04-24","REACH","POST09","Metro1835","Metro",1835,"Tính năng",9207,2160,2106,1,0,1],["2026-04-24","REACH","POST09","Green life1835","Green life",1835,"Tính năng",917,276,268,0,0,1],["2026-04-24","REACH","POST09","Green life3550","Green life",3550,"Tính năng",26912,8818,8474,0,0,2],["2026-04-24","REACH","POST09","Metro1835","Metro",1835,"Tính năng",1928,572,553,0,0,0],["2026-04-25","REACH","POST01","Green life1835","Green life",1835,"Tính năng",113,33,33,0,0,0],["2026-04-25","REACH","POST01","Green life3550","Green life",3550,"Tính năng",8,3,3,0,0,0],["2026-04-25","REACH","POST01","Metro1835","Metro",1835,"Tính năng",16,4,3,0,0,0],["2026-04-25","REACH","POST01","Green life1835","Green life",1835,"Tính năng",68,20,18,0,0,0],["2026-04-25","REACH","POST01","Green life3550","Green life",3550,"Tính năng",13,5,5,0,0,0],["2026-04-25","REACH","POST01","Metro1835","Metro",1835,"Tính năng",13,5,5,0,0,0],["2026-04-25","REACH","POST02","Green life1835","Green life",1835,"Tính năng",29470,7926,7885,0,0,4],["2026-04-25","REACH","POST02","Green life3550","Green life",3550,"Tính năng",1096,268,264,0,0,0],["2026-04-25","REACH","POST02","Metro1835","Metro",1835,"Tính năng",11664,4132,4132,0,0,1],["2026-04-25","REACH","POST02","Green life1835","Green life",1835,"Tính năng",1159280,345835,308188,2,0,47],["2026-04-25","REACH","POST02","Green life3550","Green life",3550,"Tính năng",1042,311,311,0,0,0],["2026-04-25","REACH","POST02","Metro1835","Metro",1835,"Tính năng",11804,3453,3427,0,0,1],["2026-04-25","REACH","POST03","Green life1835","Green life",1835,"Green life",29564,7783,7671,0,0,0],["2026-04-25","REACH","POST03","Green life3550","Green life",3550,"Green life",10675,3545,3523,0,0,1],["2026-04-25","REACH","POST03","Green life1835","Green life",1835,"Green life",15699,4571,4338,0,0,1],["2026-04-25","REACH","POST03","Green life3550","Green life",3550,"Green life",918,266,263,0,0,0],["2026-04-25","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",25017,7011,6850,0,0,1],["2026-04-25","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",8779,3100,3067,0,0,1],["2026-04-25","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",10918,3693,3693,0,0,0],["2026-04-25","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",20171,5910,5471,0,0,0],["2026-04-25","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",1066,295,287,0,0,0],["2026-04-25","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",989,295,291,0,0,0],["2026-04-25","REACH","POST06","Green life1835","Green life",1835,"Green life",41160,12475,12364,0,0,0],["2026-04-25","REACH","POST06","Green life3550","Green life",3550,"Green life",268870,86560,78367,0,0,17],["2026-04-25","REACH","POST07","Green life1835","Green life",1835,"Tính năng",16007,4646,4453,1,1,2],["2026-04-25","REACH","POST07","Green life3550","Green life",3550,"Tính năng",70109,21121,19934,1,0,4],["2026-04-25","REACH","POST07","Metro1835","Metro",1835,"Tính năng",23648,6992,6465,3,2,0],["2026-04-25","REACH","POST08","Green life1835","Green life",1835,"Tính năng",18018,4939,4929,0,0,0],["2026-04-25","REACH","POST08","Green life3550","Green life",3550,"Tính năng",8850,2847,2847,0,0,0],["2026-04-25","REACH","POST08","Metro1835","Metro",1835,"Tính năng",14747,4148,4148,0,0,0],["2026-04-25","REACH","POST08","Green life1835","Green life",1835,"Tính năng",10863,3168,3045,0,0,1],["2026-04-25","REACH","POST08","Green life3550","Green life",3550,"Tính năng",8962,2593,2504,0,0,0],["2026-04-25","REACH","POST08","Metro1835","Metro",1835,"Tính năng",22942,6949,6866,0,0,0],["2026-04-25","REACH","POST09","Green life1835","Green life",1835,"Tính năng",28887,7970,7944,0,0,2],["2026-04-25","REACH","POST09","Green life3550","Green life",3550,"Tính năng",8838,3195,3132,0,0,0],["2026-04-25","REACH","POST09","Metro1835","Metro",1835,"Tính năng",7995,3118,3111,0,0,0],["2026-04-25","REACH","POST09","Green life1835","Green life",1835,"Tính năng",40503,12164,11832,0,0,2],["2026-04-25","REACH","POST09","Green life3550","Green life",3550,"Tính năng",249788,75336,67064,0,0,15],["2026-04-25","REACH","POST09","Metro1835","Metro",1835,"Tính năng",25024,7672,7399,1,0,1],["2026-04-25","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",2351,773,773,373,52,1],["2026-04-25","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",6930,438,417,254,182,1],["2026-04-25","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1185,322,314,163,27,0],["2026-04-25","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",3194,1075,1046,519,81,1],["2026-04-25","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",2166,292,262,184,64,0],["2026-04-25","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",3188,1013,1013,487,84,1],["2026-04-26","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1251,318,318,0,0,1],["2026-04-26","REACH","POST01","Green life3550","Green life",3550,"Tính năng",37,12,12,0,0,0],["2026-04-26","REACH","POST01","Metro1835","Metro",1835,"Tính năng",38,10,9,0,0,0],["2026-04-26","REACH","POST01","Green life1835","Green life",1835,"Tính năng",507,151,143,0,0,0],["2026-04-26","REACH","POST01","Green life3550","Green life",3550,"Tính năng",183,52,49,0,0,0],["2026-04-26","REACH","POST01","Metro1835","Metro",1835,"Tính năng",12,3,3,0,0,0],["2026-04-26","REACH","POST02","Green life1835","Green life",1835,"Tính năng",6616,1650,1641,0,0,0],["2026-04-26","REACH","POST02","Green life3550","Green life",3550,"Tính năng",37729,9559,9411,1,0,3],["2026-04-26","REACH","POST02","Metro1835","Metro",1835,"Tính năng",2147,562,559,0,0,0],["2026-04-26","REACH","POST02","Green life1835","Green life",1835,"Tính năng",3632,1074,1073,0,0,1],["2026-04-26","REACH","POST02","Green life3550","Green life",3550,"Tính năng",914,244,242,0,0,0],["2026-04-26","REACH","POST02","Metro1835","Metro",1835,"Tính năng",964,272,271,0,0,0],["2026-04-26","REACH","POST03","Green life1835","Green life",1835,"Green life",3007,773,769,0,0,0],["2026-04-26","REACH","POST03","Green life3550","Green life",3550,"Green life",940,246,245,0,0,0],["2026-04-26","REACH","POST03","Green life1835","Green life",1835,"Green life",1412,409,403,0,0,0],["2026-04-26","REACH","POST03","Green life3550","Green life",3550,"Green life",1133,251,251,0,0,0],["2026-04-26","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",2560,680,680,0,0,0],["2026-04-26","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",950,247,242,0,0,0],["2026-04-26","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",1383,355,348,0,0,0],["2026-04-26","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",1220,353,353,0,0,1],["2026-04-26","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",1009,266,261,0,0,0],["2026-04-26","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",55628,15414,14425,3,0,4],["2026-04-26","REACH","POST06","Green life1835","Green life",1835,"Green life",919,274,270,0,0,0],["2026-04-26","REACH","POST06","Green life3550","Green life",3550,"Green life",126,35,32,0,0,0],["2026-04-26","REACH","POST07","Green life1835","Green life",1835,"Tính năng",1189,341,341,4,2,0],["2026-04-26","REACH","POST07","Green life3550","Green life",3550,"Tính năng",951,258,257,2,2,0],["2026-04-26","REACH","POST07","Metro1835","Metro",1835,"Tính năng",1014,285,281,0,0,0],["2026-04-26","REACH","POST08","Green life1835","Green life",1835,"Tính năng",1446,376,373,0,0,0],["2026-04-26","REACH","POST08","Green life3550","Green life",3550,"Tính năng",1012,256,256,0,0,0],["2026-04-26","REACH","POST08","Metro1835","Metro",1835,"Tính năng",1141,285,285,0,0,0],["2026-04-26","REACH","POST08","Green life1835","Green life",1835,"Tính năng",1009,287,287,0,0,0],["2026-04-26","REACH","POST08","Green life3550","Green life",3550,"Tính năng",872,238,230,0,0,0],["2026-04-26","REACH","POST08","Metro1835","Metro",1835,"Tính năng",916,256,253,0,0,0],["2026-04-26","REACH","POST09","Green life1835","Green life",1835,"Tính năng",3085,795,775,0,0,0],["2026-04-26","REACH","POST09","Green life3550","Green life",3550,"Tính năng",1053,252,250,0,0,0],["2026-04-26","REACH","POST09","Metro1835","Metro",1835,"Tính năng",1114,286,286,0,0,0],["2026-04-26","REACH","POST09","Green life1835","Green life",1835,"Tính năng",996,294,284,0,0,0],["2026-04-26","REACH","POST09","Green life3550","Green life",3550,"Tính năng",988,273,273,0,0,0],["2026-04-26","REACH","POST09","Metro1835","Metro",1835,"Tính năng",856,242,242,0,0,0],["2026-04-26","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",5723,1436,1341,717,143,1],["2026-04-26","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",4254,200,187,133,101,0],["2026-04-26","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",6789,1499,1349,786,165,1],["2026-04-26","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",8953,2279,2179,1057,205,1],["2026-04-26","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",22640,1021,828,741,531,2],["2026-04-26","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",7813,1620,1575,837,177,2],["2026-04-27","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1032,262,260,0,0,0],["2026-04-27","REACH","POST01","Green life3550","Green life",3550,"Tính năng",105,28,28,0,0,0],["2026-04-27","REACH","POST01","Metro1835","Metro",1835,"Tính năng",29,7,7,1,0,0],["2026-04-27","REACH","POST01","Green life1835","Green life",1835,"Tính năng",854,257,233,0,0,0],["2026-04-27","REACH","POST01","Green life3550","Green life",3550,"Tính năng",113,32,28,0,0,0],["2026-04-27","REACH","POST01","Metro1835","Metro",1835,"Tính năng",46,13,12,1,0,0],["2026-04-27","REACH","POST02","Green life1835","Green life",1835,"Tính năng",43170,11317,11110,0,0,2],["2026-04-27","REACH","POST02","Green life3550","Green life",3550,"Tính năng",1017,248,247,0,0,0],["2026-04-27","REACH","POST02","Metro1835","Metro",1835,"Tính năng",1590,407,407,0,0,0],["2026-04-27","REACH","POST02","Green life1835","Green life",1835,"Tính năng",3163,960,960,0,0,0],["2026-04-27","REACH","POST02","Green life3550","Green life",3550,"Tính năng",31702,8854,8733,0,0,0],["2026-04-27","REACH","POST02","Metro1835","Metro",1835,"Tính năng",1046,291,291,0,0,0],["2026-04-27","REACH","POST03","Green life1835","Green life",1835,"Green life",4110,1034,1034,0,0,0],["2026-04-27","REACH","POST03","Green life3550","Green life",3550,"Green life",18715,4689,4604,0,0,0],["2026-04-27","REACH","POST03","Green life1835","Green life",1835,"Green life",26762,7425,7011,0,0,1],["2026-04-27","REACH","POST03","Green life3550","Green life",3550,"Green life",938,254,253,0,0,0],["2026-04-27","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",3360,853,853,0,0,0],["2026-04-27","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",964,241,240,0,0,0],["2026-04-27","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",12157,3065,3065,2,0,2],["2026-04-27","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",27124,7756,7286,3,0,2],["2026-04-27","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",892,252,244,0,0,0],["2026-04-27","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",1138,303,298,0,0,0],["2026-04-27","REACH","POST06","Green life1835","Green life",1835,"Green life",1048,298,294,0,0,1],["2026-04-27","REACH","POST06","Green life3550","Green life",3550,"Green life",9102,2649,2593,0,0,0],["2026-04-27","REACH","POST07","Green life1835","Green life",1835,"Tính năng",1145,322,322,2,1,0],["2026-04-27","REACH","POST07","Green life3550","Green life",3550,"Tính năng",16865,4561,4296,2,2,0],["2026-04-27","REACH","POST07","Metro1835","Metro",1835,"Tính năng",1755,491,491,0,0,0],["2026-04-27","REACH","POST08","Green life1835","Green life",1835,"Tính năng",3773,969,969,0,0,0],["2026-04-27","REACH","POST08","Green life3550","Green life",3550,"Tính năng",23132,5824,5665,0,0,2],["2026-04-27","REACH","POST08","Metro1835","Metro",1835,"Tính năng",23604,5906,5906,0,0,1],["2026-04-27","REACH","POST08","Green life1835","Green life",1835,"Tính năng",1314,375,368,0,0,0],["2026-04-27","REACH","POST08","Green life3550","Green life",3550,"Tính năng",9162,2519,2390,1,0,1],["2026-04-27","REACH","POST08","Metro1835","Metro",1835,"Tính năng",929,264,255,0,0,0],["2026-04-27","REACH","POST09","Green life1835","Green life",1835,"Tính năng",2817,682,682,0,0,1],["2026-04-27","REACH","POST09","Green life3550","Green life",3550,"Tính năng",1175,270,268,0,0,1],["2026-04-27","REACH","POST09","Metro1835","Metro",1835,"Tính năng",26567,6597,6565,0,0,1],["2026-04-27","REACH","POST09","Green life1835","Green life",1835,"Tính năng",1041,309,309,0,0,0],["2026-04-27","REACH","POST09","Green life3550","Green life",3550,"Tính năng",929,264,263,0,0,0],["2026-04-27","REACH","POST09","Metro1835","Metro",1835,"Tính năng",97927,27192,24266,1,0,7],["2026-04-27","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",375,102,100,57,9,0],["2026-04-27","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",493,20,17,18,10,0],["2026-04-27","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1301,341,335,188,27,0],["2026-04-27","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",11031,2033,1910,1028,280,2],["2026-04-27","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",177,11,11,4,2,0],["2026-04-27","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",7863,1103,1003,580,180,0],["2026-04-28","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1014,279,279,1,0,2],["2026-04-28","REACH","POST01","Green life3550","Green life",3550,"Tính năng",65,19,19,0,0,0],["2026-04-28","REACH","POST01","Metro1835","Metro",1835,"Tính năng",35,9,9,0,0,0],["2026-04-28","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1139,315,279,0,0,0],["2026-04-28","REACH","POST01","Green life3550","Green life",3550,"Tính năng",186,49,44,0,0,0],["2026-04-28","REACH","POST01","Metro1835","Metro",1835,"Tính năng",28,8,7,0,0,0],["2026-04-28","REACH","POST02","Green life1835","Green life",1835,"Tính năng",1847,474,465,0,0,0],["2026-04-28","REACH","POST02","Green life3550","Green life",3550,"Tính năng",23120,5700,5700,0,0,1],["2026-04-28","REACH","POST02","Metro1835","Metro",1835,"Tính năng",36667,10275,10259,0,0,2],["2026-04-28","REACH","POST02","Green life1835","Green life",1835,"Tính năng",69129,20539,19865,1,0,3],["2026-04-28","REACH","POST02","Green life3550","Green life",3550,"Tính năng",147416,41482,35523,0,0,13],["2026-04-28","REACH","POST02","Metro1835","Metro",1835,"Tính năng",7060,1835,1739,0,0,1],["2026-04-28","REACH","POST03","Green life1835","Green life",1835,"Green life",4107,1009,983,0,0,0],["2026-04-28","REACH","POST03","Green life3550","Green life",3550,"Green life",1023,260,259,0,0,0],["2026-04-28","REACH","POST03","Green life1835","Green life",1835,"Green life",1029,295,295,0,0,1],["2026-04-28","REACH","POST03","Green life3550","Green life",3550,"Green life",15022,4081,3864,0,0,2],["2026-04-28","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",1950,491,475,0,0,0],["2026-04-28","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",12891,3293,3265,0,0,1],["2026-04-28","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",11570,3418,3418,2,0,2],["2026-04-28","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",1572,428,384,0,0,3],["2026-04-28","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",39767,11668,11035,0,0,2],["2026-04-28","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",9894,3009,2925,2,0,3],["2026-04-28","REACH","POST06","Green life1835","Green life",1835,"Green life",40545,11434,10779,0,0,0],["2026-04-28","REACH","POST06","Green life3550","Green life",3550,"Green life",1137,332,327,0,0,0],["2026-04-28","REACH","POST07","Green life1835","Green life",1835,"Tính năng",1075,287,277,0,0,0],["2026-04-28","REACH","POST07","Green life3550","Green life",3550,"Tính năng",1140,328,324,0,0,0],["2026-04-28","REACH","POST07","Metro1835","Metro",1835,"Tính năng",11521,3344,3285,0,0,1],["2026-04-28","REACH","POST08","Green life1835","Green life",1835,"Tính năng",1213,299,298,0,0,0],["2026-04-28","REACH","POST08","Green life3550","Green life",3550,"Tính năng",1189,286,286,0,0,0],["2026-04-28","REACH","POST08","Metro1835","Metro",1835,"Tính năng",8700,2497,2464,0,0,0],["2026-04-28","REACH","POST08","Green life1835","Green life",1835,"Tính năng",1092,305,293,0,0,0],["2026-04-28","REACH","POST08","Green life3550","Green life",3550,"Tính năng",960,278,272,0,0,2],["2026-04-28","REACH","POST08","Metro1835","Metro",1835,"Tính năng",29384,8677,8501,0,0,0],["2026-04-28","REACH","POST09","Green life1835","Green life",1835,"Tính năng",61294,16299,15821,0,0,2],["2026-04-28","REACH","POST09","Green life3550","Green life",3550,"Tính năng",1075,249,247,0,0,1],["2026-04-28","REACH","POST09","Metro1835","Metro",1835,"Tính năng",5895,1622,1615,0,0,0],["2026-04-28","REACH","POST09","Green life1835","Green life",1835,"Tính năng",1135,313,309,0,0,0],["2026-04-28","REACH","POST09","Green life3550","Green life",3550,"Tính năng",16101,4742,4638,0,0,1],["2026-04-28","REACH","POST09","Metro1835","Metro",1835,"Tính năng",8735,2658,2598,0,0,1],["2026-04-28","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",8142,1570,1503,829,186,1],["2026-04-28","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",12512,496,366,397,290,0],["2026-04-28","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",6087,1352,1324,736,143,0],["2026-04-28","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",25375,2842,2603,1623,557,1],["2026-04-28","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",15162,640,522,474,349,1],["2026-04-28","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1533,357,340,198,31,0],["2026-04-29","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1353,283,268,0,0,0],["2026-04-29","REACH","POST01","Green life3550","Green life",3550,"Tính năng",1934,334,316,2,0,0],["2026-04-29","REACH","POST01","Metro1835","Metro",1835,"Tính năng",89,18,17,0,0,0],["2026-04-29","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1062,258,232,0,0,0],["2026-04-29","REACH","POST01","Green life3550","Green life",3550,"Tính năng",264,63,56,0,0,0],["2026-04-29","REACH","POST01","Metro1835","Metro",1835,"Tính năng",146,25,25,0,0,0],["2026-04-29","REACH","POST02","Green life1835","Green life",1835,"Tính năng",87981,20085,19080,3,0,5],["2026-04-29","REACH","POST02","Green life3550","Green life",3550,"Tính năng",162443,34296,34138,3,0,16],["2026-04-29","REACH","POST02","Metro1835","Metro",1835,"Tính năng",72931,14890,14268,3,0,19],["2026-04-29","REACH","POST02","Green life1835","Green life",1835,"Tính năng",1893,463,444,0,0,0],["2026-04-29","REACH","POST02","Green life3550","Green life",3550,"Tính năng",6057,1469,1466,0,0,1],["2026-04-29","REACH","POST02","Metro1835","Metro",1835,"Tính năng",916,215,215,0,0,0],["2026-04-29","REACH","POST03","Green life1835","Green life",1835,"Green life",62122,14047,13616,2,0,4],["2026-04-29","REACH","POST03","Green life3550","Green life",3550,"Green life",102442,21928,21721,7,0,14],["2026-04-29","REACH","POST03","Green life1835","Green life",1835,"Green life",1211,288,278,0,0,1],["2026-04-29","REACH","POST03","Green life3550","Green life",3550,"Green life",24058,5944,5944,1,0,0],["2026-04-29","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",82294,18435,18172,7,0,15],["2026-04-29","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",79326,17829,16908,1,0,8],["2026-04-29","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",40782,8696,8352,0,0,7],["2026-04-29","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",33496,8128,7411,2,0,6],["2026-04-29","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",22768,5749,5591,0,0,1],["2026-04-29","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",1642,372,355,0,0,0],["2026-04-29","REACH","POST06","Green life1835","Green life",1835,"Green life",1100,267,260,0,0,0],["2026-04-29","REACH","POST06","Green life3550","Green life",3550,"Green life",12041,2922,2922,0,0,1],["2026-04-29","REACH","POST07","Green life1835","Green life",1835,"Tính năng",42194,10259,9894,1,1,3],["2026-04-29","REACH","POST07","Green life3550","Green life",3550,"Tính năng",21391,5331,5177,2,2,1],["2026-04-29","REACH","POST07","Metro1835","Metro",1835,"Tính năng",1135,266,260,1,1,0],["2026-04-29","REACH","POST08","Green life1835","Green life",1835,"Tính năng",55122,13118,13118,1,0,7],["2026-04-29","REACH","POST08","Green life3550","Green life",3550,"Tính năng",97557,23175,22712,0,0,6],["2026-04-29","REACH","POST08","Metro1835","Metro",1835,"Tính năng",27302,5798,5798,1,0,4],["2026-04-29","REACH","POST08","Green life1835","Green life",1835,"Tính năng",19196,4620,4343,0,0,1],["2026-04-29","REACH","POST08","Green life3550","Green life",3550,"Tính năng",8398,2062,2041,0,0,0],["2026-04-29","REACH","POST08","Metro1835","Metro",1835,"Tính năng",1222,289,278,0,0,0],["2026-04-29","REACH","POST09","Green life1835","Green life",1835,"Tính năng",43071,9582,9582,2,0,14],["2026-04-29","REACH","POST09","Green life3550","Green life",3550,"Tính năng",132927,29057,28168,6,0,19],["2026-04-29","REACH","POST09","Metro1835","Metro",1835,"Tính năng",30061,6761,6598,0,0,6],["2026-04-29","REACH","POST09","Green life1835","Green life",1835,"Tính năng",18259,4514,4308,0,0,0],["2026-04-29","REACH","POST09","Green life3550","Green life",3550,"Tính năng",10746,2639,2574,0,0,2],["2026-04-29","REACH","POST09","Metro1835","Metro",1835,"Tính năng",2129,486,466,1,0,3],["2026-04-29","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1075565,36405,29765,14003,9195,146],["2026-04-29","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",95708,2348,1586,2014,1741,1],["2026-04-29","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",775706,26900,22884,9332,5134,99],["2026-04-29","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1792099,37779,10383,36327,34986,12],["2026-04-29","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",640097,14945,8984,13571,12827,9],["2026-04-29","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",83189,1895,1169,1744,1570,0],["2026-04-30","REACH","POST01","Green life1835","Green life",1835,"Tính năng",2132,404,404,2,1,1],["2026-04-30","REACH","POST01","Green life3550","Green life",3550,"Tính năng",4375,824,822,2,0,2],["2026-04-30","REACH","POST01","Metro1835","Metro",1835,"Tính năng",426,81,79,0,0,0],["2026-04-30","REACH","POST01","Green life1835","Green life",1835,"Tính năng",1643,346,313,0,0,0],["2026-04-30","REACH","POST01","Green life3550","Green life",3550,"Tính năng",2801,568,516,0,0,0],["2026-04-30","REACH","POST01","Metro1835","Metro",1835,"Tính năng",23691,4117,4013,3,1,0],["2026-04-30","REACH","POST02","Green life1835","Green life",1835,"Tính năng",6693,1263,1258,0,0,2],["2026-04-30","REACH","POST02","Green life3550","Green life",3550,"Tính năng",17299,3017,2986,2,0,3],["2026-04-30","REACH","POST02","Metro1835","Metro",1835,"Tính năng",2837,503,503,0,0,0],["2026-04-30","REACH","POST02","Green life1835","Green life",1835,"Tính năng",61667,13758,12838,2,0,8],["2026-04-30","REACH","POST02","Green life3550","Green life",3550,"Tính năng",10742,2041,1947,0,0,6],["2026-04-30","REACH","POST02","Metro1835","Metro",1835,"Tính năng",1182754,220551,211185,85,0,202],["2026-04-30","REACH","POST02","Green life1835","Green life",1835,"Tính năng",29720,6754,6754,3,0,7],["2026-04-30","REACH","POST02","Green life3550","Green life",3550,"Tính năng",83435,19423,18899,6,0,11],["2026-04-30","REACH","POST02","Metro1835","Metro",1835,"Tính năng",513378,106065,106065,50,0,107],["2026-04-30","REACH","POST03","Green life1835","Green life",1835,"Green life",16804,3094,3072,0,0,1],["2026-04-30","REACH","POST03","Green life3550","Green life",3550,"Green life",17450,3071,3009,0,0,2],["2026-04-30","REACH","POST03","Green life1835","Green life",1835,"Green life",59000,13151,12532,0,0,4],["2026-04-30","REACH","POST03","Green life3550","Green life",3550,"Green life",7252,1444,1368,0,0,3],["2026-04-30","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",4308,790,770,0,0,0],["2026-04-30","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",4857,907,892,1,0,0],["2026-04-30","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",2651,491,491,0,0,0],["2026-04-30","REACH","POST04","Green life1835","Green life",1835,"Ưu đãi metro",13671,2678,2501,0,0,5],["2026-04-30","REACH","POST04","Green life3550","Green life",3550,"Ưu đãi metro",15651,2915,2627,0,0,3],["2026-04-30","REACH","POST04","Metro1835","Metro",1835,"Ưu đãi metro",135503,28285,26559,6,0,18],["2026-04-30","REACH","POST06","Green life1835","Green life",1835,"Green life",1783,370,344,0,0,0],["2026-04-30","REACH","POST06","Green life3550","Green life",3550,"Green life",2770,545,500,0,0,0],["2026-04-30","REACH","POST06","Green life1835","Green life",1835,"Green life",326253,53920,51106,39,0,88],["2026-04-30","REACH","POST06","Green life3550","Green life",3550,"Green life",448875,74568,68617,56,0,143],["2026-04-30","REACH","POST07","Green life1835","Green life",1835,"Tính năng",2797,587,572,3,3,3],["2026-04-30","REACH","POST07","Green life3550","Green life",3550,"Tính năng",16182,2978,2666,6,6,5],["2026-04-30","REACH","POST07","Metro1835","Metro",1835,"Tính năng",280318,60353,57646,17,7,22],["2026-04-30","REACH","POST07","Green life1835","Green life",1835,"Tính năng",4713,1095,1085,0,0,1],["2026-04-30","REACH","POST07","Green life3550","Green life",3550,"Tính năng",33366,7751,7595,1,0,4],["2026-04-30","REACH","POST07","Metro1835","Metro",1835,"Tính năng",34720,7995,7982,1,0,3],["2026-04-30","REACH","POST08","Green life1835","Green life",1835,"Tính năng",14475,2678,2678,0,0,0],["2026-04-30","REACH","POST08","Green life3550","Green life",3550,"Tính năng",10564,1932,1871,1,0,1],["2026-04-30","REACH","POST08","Metro1835","Metro",1835,"Tính năng",5428,964,961,0,0,1],["2026-04-30","REACH","POST08","Green life1835","Green life",1835,"Tính năng",14041,2537,2444,1,0,3],["2026-04-30","REACH","POST08","Green life3550","Green life",3550,"Tính năng",31159,5720,5480,3,0,12],["2026-04-30","REACH","POST08","Metro1835","Metro",1835,"Tính năng",726226,133796,121285,39,0,102],["2026-04-30","REACH","POST09","Green life1835","Green life",1835,"Tính năng",2317,413,403,0,0,1],["2026-04-30","REACH","POST09","Green life3550","Green life",3550,"Tính năng",11683,2054,2052,0,0,4],["2026-04-30","REACH","POST09","Metro1835","Metro",1835,"Tính năng",3001,571,571,0,0,2],["2026-04-30","REACH","POST09","Green life1835","Green life",1835,"Tính năng",2812,553,543,0,0,0],["2026-04-30","REACH","POST09","Green life3550","Green life",3550,"Tính năng",8916,1723,1641,1,0,7],["2026-04-30","REACH","POST09","Metro1835","Metro",1835,"Tính năng",76395,15213,14716,3,0,17],["2026-04-30","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",115981,2858,1975,1774,1402,7],["2026-04-30","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",9376,328,328,220,185,1],["2026-04-30","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",145312,4028,3010,2153,1493,8],["2026-04-30","VIEW","POST12","Green life1835","Green life",1835,"Tính năng",1768233,31766,7892,31241,30846,0],["2026-04-30","VIEW","POST12","Green life3550","Green life",3550,"Tính năng",567332,12532,9213,11110,10214,14],["2026-04-30","VIEW","POST12","Metro1835","Metro",1835,"Tính năng",1010825,17816,4641,17659,17509,1],["2026-05-04","REACH","POST02","Metro1835","Metro",1835,"",0,0,0,0,0,0],["2026-05-26","REACH","POST13","Green life1835","Green life",1835,"",43559,8489,8056,4,0,31],["2026-05-26","REACH","POST14","Green life1835","Green life",1835,"",18721,3579,3559,3,0,9],["2026-05-26","REACH","POST15","Green life1835","Green life",1835,"",13536,2869,2732,1,0,2],["2026-05-26","REACH","POST13","Green life3550","Green life",3550,"",90812,17154,15802,16,0,84],["2026-05-26","REACH","POST14","Green life3550","Green life",3550,"",93211,19720,19273,4,0,12],["2026-05-26","REACH","POST15","Green life3550","Green life",3550,"",71715,16170,15918,6,0,10],["2026-05-26","REACH","POST13","Metro1835","Metro",1835,"",522896,99057,93916,85,0,313],["2026-05-26","REACH","POST14","Metro1835","Metro",1835,"",354685,66391,59384,21,0,43],["2026-05-26","REACH","POST15","Metro1835","Metro",1835,"",260548,49438,46304,22,0,50],["2026-05-27","REACH","POST13","Green life1835","Green life",1835,"",125,37,35,0,0,0],["2026-05-27","REACH","POST14","Green life1835","Green life",1835,"",2073,575,575,0,0,0],["2026-05-27","REACH","POST15","Green life1835","Green life",1835,"",4313,1238,1205,0,0,0],["2026-05-27","REACH","POST13","Green life3550","Green life",3550,"",34647,10192,10117,1,0,1],["2026-05-27","REACH","POST14","Green life3550","Green life",3550,"",273,80,79,0,0,0],["2026-05-27","REACH","POST15","Green life3550","Green life",3550,"",270152,82852,77460,1,0,4],["2026-05-27","REACH","POST13","Metro1835","Metro",1835,"",115156,34286,34286,1,0,6],["2026-05-27","REACH","POST14","Metro1835","Metro",1835,"",230267,71971,70459,1,0,8],["2026-05-27","REACH","POST15","Metro1835","Metro",1835,"",373294,116895,115793,4,0,15]];
+// [date, objective, post, audience, audience_name, age, creative, cost, impression, reach, engagement, thruplay, click]
+const POST_TITLES = {"POST01": "Hướng dẫn mở thẻ phi vật lý MeGO", "POST02": "Tap thẻ phi vật lý", "POST03": "Một chiếc thẻ – mở lối hai con đường sống xanh", "POST04": "Đi metro 0 đồng", "POST05": "CHỌN MeGO – CHỌN BỀN VỮNG", "POST06": "Sống xanh không đợi chờ", "POST07": "Apple Pay & MeGO", "POST08": "Chọn lối sống hiện đại - Chọn MeGO", "POST09": "Công thức 1+1=0", "POST10": "Ưu đãi dịp nghỉ lễ", "POST11": "Video chủ đề", "POST12": "Video KOC", "POST13": "Thử thách 3 phút: Mở thẻ MeGO", "POST14": "Google Pay X MeGO", "POST15": "Chạm thẻ VISA - Đi Metro thả ga"};
+const POST_PILLAR = {"POST01": "Tính năng", "POST02": "Tính năng", "POST03": "Green life", "POST04": "Ưu đãi metro", "POST05": "Green life", "POST06": "Green life", "POST07": "Tính năng", "POST08": "Tính năng", "POST09": "Tính năng", "POST10": "Ưu đãi metro", "POST11": "Tính năng", "POST12": "Tính năng", "POST13": "Tính năng", "POST14": "Tính năng", "POST15": "Ưu đãi metro"};
+
+// ==================== CREATIVE SPOTLIGHT (manual analysis per objective) ====================
+const CREATIVE_SPOTLIGHT = {
+  REACH: {
+    top: {
+      post: 'POST09',
+      format: 'Ảnh đơn',
+      pillar: 'Tính năng',
+      metricLabel: 'CPM 3.717đ · rẻ nhất nhóm',
+      angle: 'Tiêu đề công thức ngắn gọn',
+      whyList: [
+        'CPM <b>3.717đ</b> — rẻ hơn KPI plan (4.000đ) khoảng 7%, thấp nhất trong tất cả Reach posts.',
+        'Tiêu đề "1+1=0" kiểu công thức gây tò mò → người dùng dừng lại để hiểu → tăng relevance score → Facebook đẩy giá rẻ hơn.',
+        'Format ảnh đơn nhẹ, load nhanh — Facebook ưu tiên hơn carousel/video nặng.',
+        'Bổ sung về creative quality: ER cũng top nhóm ảnh (6.73%) → vừa rẻ vừa hấp dẫn.'
+      ],
+      lesson: 'Trên Reach, ưu tiên ảnh đơn + tiêu đề công thức ngắn để có CPM thấp nhất. Khi creative vừa rẻ vừa có ER cao, đây là loại post nên scale mạnh.'
+    },
+    runner: {
+      post: 'POST01',
+      format: 'Album nhiều ảnh',
+      pillar: 'Tính năng',
+      metricLabel: 'ER 0.11% · top quality nhưng CPM 5.788đ',
+      angle: 'Hướng dẫn cụ thể — sức hút creative cao nhất',
+      whyList: [
+        'Tiêu đề "Hướng dẫn mở thẻ" giải quyết đúng khó khăn của người mới → ER cao nhất nhóm Reach (0.11%).',
+        'Album nhiều ảnh dẫn người xem qua từng bước, giữ ở lại lâu hơn.',
+        'Hướng dẫn dùng kèm Global Pay và VCB Digibank — tận dụng app sẵn có.',
+        '<b>Nhưng CPM 5.788đ</b> — cao hơn KPI plan 45%. Format album nặng hơn ảnh đơn, Facebook tính phí cao hơn.'
+      ],
+      lesson: 'Creative chất lượng cao chưa chắc rẻ. Có thể dùng POST01 khi mục tiêu là engagement, chứ Reach thì ưu tiên POST09.'
+    }
+  },
+  ENGAGEMENT: {
+    top: {
+      post: 'POST11',
+      format: 'Video Reel',
+      pillar: 'Tính năng',
+      metricLabel: 'CPE 22đ · rẻ hơn KPI 12 lần',
+      angle: 'Video kể chuyện thương hiệu',
+      whyList: [
+        'CPE chỉ <b>22đ/eng</b>, rẻ hơn KPI plan (280đ) tới <b>12 lần</b> — đây là cách hiệu quả nhất để có nhiều tương tác với mức chi nhỏ.',
+        'Format Reel được Facebook ưu tiên trên feed — auto-play đếm thành engagement passive.',
+        'Video dọc full màn hình điện thoại — đúng cách user lướt feed.',
+        'Bổ sung về creative quality: ER 50% (cao nhất nhóm) chứng tỏ vừa rẻ vừa hấp dẫn — đây là creative "vàng".'
+      ],
+      lesson: 'Đầu tư vào video Reel là cách rẻ nhất để có nhiều tương tác. Mỗi đồng chi mang lại 12 lần giá trị so với kế hoạch.'
+    },
+    runner: {
+      post: 'POST09',
+      format: 'Ảnh đơn',
+      pillar: 'Tính năng',
+      metricLabel: 'CPE 864đ · top nhóm ảnh về ER',
+      angle: 'Tiêu đề công thức gây tò mò',
+      whyList: [
+        'CPE 864đ — cao hơn KPI plan (280đ) khoảng 3 lần, nhưng rẻ thứ 2 trong nhóm ảnh.',
+        'Tiêu đề "1+1=0" khiến người ta dừng lại để hiểu — gây tò mò.',
+        '"1 phút mở thẻ + 1 chạm metro = 0 đợi chờ" tóm gọn lợi ích trong 1 dòng.',
+        'Bổ sung về creative quality: ER 6.73% (cao nhất nhóm ảnh), CTR 8.5% — vừa thu hút vừa drive click.'
+      ],
+      lesson: 'Khi không thể chạy video, dùng ảnh đơn với tiêu đề công thức ngắn. Vẫn không bằng video về CPE nhưng tốt hơn các ảnh khác.'
+    }
+  },
+  VIEW: {
+    top: {
+      post: 'POST11',
+      format: 'Video Reel',
+      pillar: 'Tính năng',
+      metricLabel: 'CPV 47đ · rẻ nhất nhóm video',
+      angle: 'Video thương hiệu với mở đầu mạnh',
+      whyList: [
+        'CPV <b>47đ/view</b> — chỉ nhỉnh hơn KPI plan (40đ) khoảng 17%, rẻ nhất trong các video.',
+        'Reel ngắn dưới 30 giây phù hợp với cách lướt feed của người dùng.',
+        'Video dọc fill toàn màn hình điện thoại, không có khoảng trống thừa.',
+        'Bổ sung về creative quality: VR 82% — gấp 3-4 lần mức trung bình của Facebook (15-25%).'
+      ],
+      lesson: 'Lấy mở đầu 3 giây của POST11 làm mẫu cho video sau. Ngắn + dọc + mở đầu mạnh là công thức giữ CPV thấp.'
+    },
+    runner: {
+      post: 'POST12',
+      format: 'Video Reel KOC',
+      pillar: 'Tính năng',
+      metricLabel: 'CPV 55đ · volume Thruplay cao nhất',
+      angle: 'Người thật review thật — tạo niềm tin',
+      whyList: [
+        'CPV 55đ — cao hơn KPI plan (40đ) khoảng 38%, nhưng tổng số người xem hết cao nhất (270K).',
+        'KOC là người thật review thật → tạo niềm tin khác với video brand thuần.',
+        'Phần lớn ngân sách video (14.8M đ) dồn vào đây là đúng — volume cao biện chứng.',
+        'Bổ sung về creative quality: VR 66% — vẫn cao gấp 3-4 lần mức trung bình của Facebook.'
+      ],
+      lesson: 'Cần cả 2 loại video: 1 cho "muốn" (brand reel rẻ) và 1 cho "tin" (KOC, volume cao). Không bỏ loại nào trong campaign sau.'
+    }
+  }
+};
+
+const KPI = {
+  ENGAGEMENT: {budget:  8400000, qty:  30000, unit_cost: 280, qty_label: 'Engagement'},
+  REACH:      {budget: 16000000, qty: 4000000, unit_cost: 4,   qty_label: 'Impression'},
+  VIEW:       {budget: 14000000, qty:  350000, unit_cost: 40,  qty_label: 'Thruplay'},
+};
+const KPI_TOTAL_BUDGET = 38400000;
+
+// Pool sizes (mid-points) from FB Ads Manager audience saved
+const POOL_SIZE = {
+  'Green life1835': 9250000, // 8.5M-10.0M (Greenlife HNHCM 18-35)
+  'Green life3550': 4600000, // 4.2M-5.0M  (Greenlife HNHCM 35-50)
+  'Metro1835':      4250000, // 3.9M-4.6M  (Metro HN 18-35)
+};
+
+// ==================== UTILS ====================
+const fmt = n => {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  const a = Math.abs(n);
+  if (a >= 1e9) return (n/1e9).toFixed(2)+'B';
+  if (a >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if (a >= 1e3) return (n/1e3).toFixed(1)+'K';
+  return Math.round(n).toLocaleString('vi-VN');
+};
+const fmtVND = n => Math.round(n||0).toLocaleString('vi-VN') + ' đ';
+const fmt2 = n => Number(n||0).toLocaleString('vi-VN', {maximumFractionDigits: 2});
+const fmtPct = p => (p||0).toFixed(0) + '%';
+const clsHi = pct => pct >= 95 ? 'good' : (pct >= 70 ? 'warn' : 'bad');
+
+const state = { period:'all', audience:'all', objective:'all', post:'all', postTab:'REACH' };
+
+function filterData() {
+  return RAW.filter(r => {
+    if (state.period === 'apr' && r[0] > '2026-04-30') return false;
+    if (state.period === 'may' && r[0] <= '2026-04-30') return false;
+    if (state.audience  !== 'all' && r[3] !== state.audience) return false;
+    if (state.objective !== 'all' && r[1] !== state.objective) return false;
+    if (state.post      !== 'all' && r[2] !== state.post) return false;
+    return true;
+  });
+}
+
+function sumBy(rows, keyIdx) {
+  const map = {};
+  rows.forEach(r => {
+    const k = r[keyIdx];
+    if (!map[k]) map[k] = {cost:0, impression:0, reach:0, engagement:0, thruplay:0, click:0};
+    map[k].cost+=r[7]; map[k].impression+=r[8]; map[k].reach+=r[9];
+    map[k].engagement+=r[10]; map[k].thruplay+=r[11]; map[k].click+=r[12];
+  });
+  return map;
+}
+function totals(rows) {
+  return rows.reduce((a,r)=>{a.cost+=r[7];a.impression+=r[8];a.reach+=r[9];a.engagement+=r[10];a.thruplay+=r[11];a.click+=r[12];return a;}, {cost:0,impression:0,reach:0,engagement:0,thruplay:0,click:0});
+}
+
+const objMetric = o => o==='REACH'?'impression' : (o==='ENGAGEMENT'?'engagement' : 'thruplay');
+const C = {
+  green: '#0D3D2D',       // dark forest — Reach primary
+  greenDark: '#082B20',   // deepest forest
+  greenLight: '#1F8857',  // mid emerald — Engagement
+  greenSoft: '#D5F0DF',
+  gold: '#C6FF6E',        // LIME — Thruplay accent
+  goldSoft: '#D9FF96',
+  blue: '#1F8857',        // mid emerald (replaces teal)
+  good: '#C6FF6E',        // lime — vượt KPI (matches header accent)
+  warn: '#1F8857',        // mid emerald — đạt KPI gần ngưỡng
+  bad:  '#0D3D2D',        // dark forest — chưa đạt (dim brightness gradient)
+  gray: '#8AA08F',
+  graySoft: '#E2DAC4',
+  lime: '#C6FF6E',
+  forest: '#0D3D2D',
+  emerald: '#1F8857',
+};
+const charts = {};
+function destroy(name) { if (charts[name]) { charts[name].destroy(); delete charts[name]; } }
+
+// Chart.js global defaults — beige background, dark green text
+if (window.Chart) {
+  Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
+  Chart.defaults.font.size = 12;
+  Chart.defaults.color = '#2D4A3C';
+  Chart.defaults.borderColor = '#E2DAC4';
+  Chart.defaults.scale.grid.color = '#F0E8D2';
+  Chart.defaults.scale.grid.tickColor = '#E2DAC4';
+  Chart.defaults.scale.border.color = '#E2DAC4';
+  Chart.defaults.scale.ticks.color = '#5C7060';
+  Chart.defaults.scale.ticks.font = {size: 11, weight: '500'};
+  Chart.defaults.plugins.legend.labels.usePointStyle = true;
+  Chart.defaults.plugins.legend.labels.pointStyle = 'circle';
+  Chart.defaults.plugins.legend.labels.padding = 16;
+  Chart.defaults.plugins.legend.labels.color = '#2D4A3C';
+  Chart.defaults.plugins.legend.labels.font = {size: 12, weight: '600'};
+  Chart.defaults.plugins.tooltip.backgroundColor = '#0D3D2D';
+  Chart.defaults.plugins.tooltip.titleColor = '#C6FF6E';
+  Chart.defaults.plugins.tooltip.bodyColor = '#FFFFFF';
+  Chart.defaults.plugins.tooltip.titleFont = {size: 12, weight: '800'};
+  Chart.defaults.plugins.tooltip.bodyFont = {size: 12, weight: '500'};
+  Chart.defaults.plugins.tooltip.padding = 14;
+  Chart.defaults.plugins.tooltip.cornerRadius = 10;
+  Chart.defaults.plugins.tooltip.boxPadding = 8;
+  Chart.defaults.plugins.tooltip.borderColor = 'rgba(198,255,110,0.40)';
+  Chart.defaults.plugins.tooltip.borderWidth = 1;
+  Chart.defaults.plugins.tooltip.displayColors = true;
+  Chart.defaults.plugins.tooltip.usePointStyle = true;
+  Chart.defaults.elements.bar.borderRadius = 6;
+}
+
+function renderInsights(arr) {
+  const titles = ['Nhận định','Ý nghĩa','Đề xuất'];
+  const icons = ['📊','💡','🎯'];
+  return arr.map((txt, i) => `
+    <div class="insight-item">
+      <h4>${icons[i]} ${titles[i]}</h4>
+      <p>${txt}</p>
+    </div>
+  `).join('');
+}
+function pillForPct(p) {
+  const c = clsHi(Math.min(p, 200));
+  return `<span class="pill ${c}">${fmtPct(p)}</span>`;
+}
+
+// ==================== SECTION 1: OVERVIEW (Pie chart) ====================
+function renderOverview() {
+  const data = filterData();
+  const total = totals(data);
+  const byObj = sumBy(data, 1);
+  const eng = byObj.ENGAGEMENT || {cost:0,engagement:0};
+  const rch = byObj.REACH || {cost:0,impression:0};
+  const vw  = byObj.VIEW || {cost:0,thruplay:0};
+
+  const engPct = eng.engagement/KPI.ENGAGEMENT.qty*100;
+  const rchPct = rch.impression/KPI.REACH.qty*100;
+  const vwPct  = vw.thruplay/KPI.VIEW.qty*100;
+  const spendPct = total.cost/KPI_TOTAL_BUDGET*100;
+
+  // KPI cards
+  const card = (cls, label, val, sub, pct, pctCls) => `
+    <div class="kpi-card ${cls}">
+      <div class="label">${label}</div>
+      <div class="value">${val}</div>
+      <div class="meta">${sub} ${pct ? `<span class="pct ${pctCls}">${pct}</span>` : ''}</div>
+    </div>`;
+  document.getElementById('kpiGrid').innerHTML = [
+    card('total',  'Total Spend',  fmtVND(total.cost), `KPI ${fmtVND(KPI_TOTAL_BUDGET)}`, spendPct.toFixed(0)+'%', clsHi(Math.min(spendPct, 200))),
+    card('reach',  'Reach (Impr.)',fmt(rch.impression), `KPI ${fmt(KPI.REACH.qty)}`, rchPct.toFixed(0)+'%', clsHi(rchPct)),
+    card('engage', 'Engagement',   fmt(eng.engagement), `KPI ${fmt(KPI.ENGAGEMENT.qty)}`, engPct.toFixed(0)+'%', clsHi(Math.min(engPct, 200))),
+    card('view',   'Thruplay',     fmt(vw.thruplay),    `KPI ${fmt(KPI.VIEW.qty)}`, vwPct.toFixed(0)+'%', clsHi(Math.min(vwPct, 200))),
+  ].join('');
+
+  // PIE CHART - Spend distribution by Objective
+  destroy('chartOverview');
+  const labels = ['Reach', 'Engagement', 'Thruplay'];
+  const vals = [rch.cost||0, eng.cost||0, vw.cost||0];
+  const colors = [C.green, C.blue, C.gold];
+  charts.chartOverview = new Chart(document.getElementById('chartOverview'), {
+    type:'pie',
+    data: {
+      labels,
+      datasets:[{
+        data: vals,
+        backgroundColor: colors,
+        borderColor: '#fff',
+        borderWidth: 3
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{font:{size:13}, padding:14, boxWidth:14}},
+        tooltip:{callbacks:{
+          label: c => {
+            const total = vals.reduce((a,b)=>a+b,0);
+            const pct = total ? (c.parsed/total*100).toFixed(1) : 0;
+            return `${c.label}: ${fmtVND(c.parsed)} (${pct}%)`;
+          }
+        }}
+      }
+    }
+  });
+
+  // Table
+  const tbody = document.querySelector('#tableOverview tbody');
+  const rows = [
+    ['Spend (đ)', fmtVND(KPI_TOTAL_BUDGET), fmtVND(total.cost), spendPct],
+    ['Reach (Impression)', fmt(KPI.REACH.qty), fmt(rch.impression), rchPct],
+    ['Engagement', fmt(KPI.ENGAGEMENT.qty), fmt(eng.engagement), engPct],
+    ['Thruplay', fmt(KPI.VIEW.qty), fmt(vw.thruplay), vwPct],
+  ];
+  tbody.innerHTML = rows.map(r => `<tr>
+    <td class="bold">${r[0]}</td>
+    <td class="num">${r[1]}</td>
+    <td class="num bold">${r[2]}</td>
+    <td class="num">${pillForPct(r[3])}</td>
+  </tr>`).join('');
+
+  // Insights
+  const ov = []; const un = [];
+  if (engPct >= 100) ov.push(`Engagement ${engPct.toFixed(0)}%`); else if (engPct < 70) un.push(`Engagement ${engPct.toFixed(0)}%`);
+  if (rchPct >= 100) ov.push(`Reach ${rchPct.toFixed(0)}%`); else if (rchPct < 70) un.push(`Reach ${rchPct.toFixed(0)}%`);
+  if (vwPct  >= 100) ov.push(`Thruplay ${vwPct.toFixed(0)}%`); else if (vwPct  < 70) un.push(`Thruplay ${vwPct.toFixed(0)}%`);
+
+  const nhanDinh = `Đã chi <b>${fmtVND(total.cost)}</b>, đạt <b>${spendPct.toFixed(0)}%</b> kế hoạch. Reach đạt ${rchPct.toFixed(0)}%, Engagement ${engPct.toFixed(0)}%, Thruplay ${vwPct.toFixed(0)}% so với KPI.`;
+  const yNghia = (ov.length && un.length)
+    ? `Các mục tiêu đang lệch nhau — có mục vượt KPI, có mục thiếu. Nếu không cân lại sớm sẽ khó đủ chỉ tiêu khi nghiệm thu.`
+    : (un.length ? `Một vài mục chưa đạt KPI — cần đẩy thêm trước khi kết thúc campaign.` : `Tất cả mục tiêu đều đạt KPI — campaign chạy ổn.`);
+  const recs = [];
+  if (engPct > 150) recs.push('Giảm bid Engagement, chuyển ngân sách sang Reach');
+  if (rchPct < 90)  recs.push('Mở rộng audience để bù Reach còn thiếu');
+  if (vwPct  > 120) recs.push('Tận dụng CPV thấp để chạy thêm video test');
+  if (vwPct  < 90)  recs.push('Làm mới video, tập trung vào 3 giây đầu');
+  if (recs.length === 0) recs.push('Giữ pacing hiện tại, theo dõi unit cost từng mục');
+  document.getElementById('insightOverview').innerHTML = renderInsights([nhanDinh, yNghia, recs.join('. ') + '.']);
+}
+
+// ==================== SECTION 2: CTD vs TOTAL (no chart) ====================
+function renderCTD() {
+  const data = filterData();
+  const ctdTotal = totals(data);
+  const ctdByObj = sumBy(data, 1);
+
+  const rSp = ctdTotal.cost;
+  const period = state.period==='apr'?'17/4-30/4':(state.period==='may'?'26/5-27/5':'17/4-27/5');
+  document.getElementById('ctdTableTitle').textContent = `So sánh chi tiết · Plan vs Campaign-to-Date (${period})`;
+
+  // Table
+  const tbody = document.querySelector('#tableCTD tbody');
+  const objs = ['REACH','ENGAGEMENT','VIEW'];
+  const labels = ['Reach','Engagement','Thruplay'];
+  let totalPlanBudget = 0, totalActSpend = 0, totalPlanQty = 0, totalActQty = 0;
+  const rowsHtml = objs.map((o,i) => {
+    const m = ctdByObj[o] || {cost:0};
+    const qty = m[objMetric(o)] || 0;
+    const sp = m.cost || 0;
+    const spPct = sp/KPI[o].budget*100;
+    const qtyPct = qty/KPI[o].qty*100;
+    totalPlanBudget += KPI[o].budget;
+    totalActSpend  += sp;
+    totalPlanQty   += KPI[o].qty;
+    totalActQty    += qty;
+    return `<tr>
+      <td class="bold"><span class="pill ${o==='REACH'?'rch':o==='ENGAGEMENT'?'eng':'vw'}">${labels[i]}</span></td>
+      <td class="num">${fmtVND(KPI[o].budget)}</td>
+      <td class="num bold">${fmtVND(sp)}</td>
+      <td class="num">${pillForPct(spPct)}</td>
+      <td class="num">${fmt(KPI[o].qty)}</td>
+      <td class="num bold">${fmt(qty)}</td>
+      <td class="num">${pillForPct(qtyPct)}</td>
+    </tr>`;
+  }).join('');
+  // Grand Total row
+  const grandSpPct = totalActSpend/totalPlanBudget*100;
+  const grandQtyPct = totalActQty/totalPlanQty*100;
+  const grandRow = `<tr style="background:#fafbfd;border-top:2px solid var(--vcb-green);">
+    <td class="bold" style="color:var(--vcb-green-dark);">GRAND TOTAL</td>
+    <td class="num bold">${fmtVND(totalPlanBudget)}</td>
+    <td class="num bold" style="color:var(--vcb-green-dark);">${fmtVND(totalActSpend)}</td>
+    <td class="num">${pillForPct(grandSpPct)}</td>
+    <td class="num bold">${fmt(totalPlanQty)}</td>
+    <td class="num bold" style="color:var(--vcb-green-dark);">${fmt(totalActQty)}</td>
+    <td class="num">${pillForPct(grandQtyPct)}</td>
+  </tr>`;
+  tbody.innerHTML = rowsHtml + grandRow;
+
+  // Categorize each objective: smart-saver (under spend + met KPI), shortfall (under spend + miss KPI), efficient-over (over spend + met KPI), over-miss (over spend + miss KPI)
+  const cases = objs.map((o,i) => {
+    const m = ctdByObj[o] || {cost:0};
+    const sp = m.cost || 0;
+    const qty = m[objMetric(o)] || 0;
+    const spPct = sp/KPI[o].budget*100;
+    const qtyPct = qty/KPI[o].qty*100;
+    return {o, label: labels[i], spPct, qtyPct, sp, qty, planSp: KPI[o].budget, planQty: KPI[o].qty, unitCost: qty?sp/qty:0, planUnitCost: KPI[o].unit_cost};
+  });
+  const smartSavers = cases.filter(c => c.spPct < 95 && c.qtyPct >= 95);  // chi ít mà đủ KPI = rẻ
+  const shortfalls  = cases.filter(c => c.spPct < 95 && c.qtyPct < 95);   // chi ít, thiếu KPI = thật sự thiếu
+  const overspend   = cases.filter(c => c.spPct > 105);
+
+  const totalPct = rSp/KPI_TOTAL_BUDGET*100;
+
+  // Build nhận định
+  let nhanDinh = `Tổng chi <b>${fmtVND(rSp)}</b>, đạt ${totalPct.toFixed(0)}% kế hoạch ${fmtVND(KPI_TOTAL_BUDGET)}.`;
+  if (smartSavers.length) {
+    nhanDinh += ` <b>${smartSavers.map(c=>c.label).join(', ')}</b> chi ${smartSavers.map(c=>c.spPct.toFixed(0)+'%').join('/')} ngân sách nhưng vẫn đạt ${smartSavers.map(c=>c.qtyPct.toFixed(0)+'%').join('/')} KPI số lượng.`;
+  }
+  if (shortfalls.length) {
+    nhanDinh += ` <b>${shortfalls.map(c=>c.label).join(', ')}</b> chưa đạt cả ngân sách và KPI số lượng.`;
+  }
+  if (overspend.length) {
+    nhanDinh += ` <b>${overspend.map(c=>c.label).join(', ')}</b> tiêu vượt kế hoạch.`;
+  }
+
+  // Build ý nghĩa
+  let yNghia = '';
+  if (smartSavers.length) {
+    yNghia = `Việc ngân sách chi ít hơn kế hoạch <b>không phải do thiếu spend</b> — mà do đơn giá thực tế rẻ hơn dự kiến. Cụ thể: ${smartSavers.map(c=>`${c.label} đơn giá ${fmt(c.unitCost)}đ vs kế hoạch ${c.planUnitCost}đ`).join('; ')}. Số lượng vẫn đạt/vượt KPI nên nghiệm thu sẽ tính theo đơn giá ký trong hợp đồng.`;
+  } else if (shortfalls.length) {
+    yNghia = `Có mục chưa đạt cả ngân sách lẫn KPI số lượng — cần đẩy thêm trước khi kết thúc campaign.`;
+  } else if (overspend.length) {
+    yNghia = `Có mục đã tiêu hết ngân sách — cần kiểm soát để không vượt quá mức cho phép.`;
+  } else {
+    yNghia = `Ngân sách bám sát kế hoạch, các mục đang chạy đúng tiến độ.`;
+  }
+
+  // Build đề xuất
+  let deXuat = '';
+  if (smartSavers.length && !shortfalls.length) {
+    deXuat = `Tận dụng đơn giá rẻ ở <b>${smartSavers.map(c=>c.label).join(', ')}</b> để chạy thêm content test, hoặc chuyển budget dư sang ${shortfalls.length ? shortfalls[0].label : 'mục cần đẩy thêm'} nếu có. Khi nghiệm thu, tính số lượng × đơn giá ký trong hợp đồng.`;
+  } else if (shortfalls.length) {
+    deXuat = `Chuyển ngân sách từ mục đã vượt (nếu có) sang <b>${shortfalls.map(c=>c.label).join(', ')}</b> để đảm bảo đủ KPI số lượng theo cam kết hợp đồng.`;
+  } else {
+    deXuat = `Giữ pacing hiện tại. Theo dõi cột "Qty %" trong bảng để đảm bảo số lượng deliver — đây là chỉ số quyết định nghiệm thu.`;
+  }
+
+  const insights = [nhanDinh, yNghia, deXuat];
+  document.getElementById('insightCTD').innerHTML = renderInsights(insights);
+}
+// ==================== SECTION 3: BY POST — Creative Quality per Objective ====================
+function renderPost() {
+  const data = filterData();
+  const obj = state.postTab;
+
+  const objRows = data.filter(r => r[1] === obj);
+  const byPost = sumBy(objRows, 2);
+  const posts = Object.keys(byPost).filter(p=>p);
+  if (posts.length === 0) {
+    document.getElementById('postChartTitle').textContent = 'Không có post nào dưới objective này';
+    document.getElementById('postChartQ').textContent = '';
+    document.getElementById('postChartLegend').innerHTML = '';
+    destroy('chartPost');
+    document.querySelector('#tablePost tbody').innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-soft);padding:20px">Không có dữ liệu</td></tr>';
+    document.getElementById('insightPost').innerHTML = renderInsights(['Không có post nào ở objective này với filter hiện tại.','','']);
+    return;
+  }
+
+  // Compute creative quality metrics per post
+  const metrics = {};
+  posts.forEach(p => {
+    const r = byPost[p];
+    metrics[p] = {
+      ...r,
+      cpm: r.impression ? r.cost/r.impression*1000 : 0,
+      cpe: r.engagement ? r.cost/r.engagement : 0,
+      cpv: r.thruplay ? r.cost/r.thruplay : 0,
+      er: r.impression ? r.engagement/r.impression*100 : 0,     // Engagement Rate
+      pir: r.reach ? r.engagement/r.reach*100 : 0,              // Post Interaction Rate (per unique person)
+      ctr: r.impression ? r.click/r.impression*100 : 0,         // Click Through Rate
+      vr:  r.impression ? r.thruplay/r.impression*100 : 0,      // View Rate (Thruplay rate)
+      thruPerReach: r.reach ? r.thruplay/r.reach*100 : 0,       // Thruplay per unique person
+      freq: r.reach ? r.impression/r.reach : 0,
+    };
+  });
+
+  // Per-objective config — focus 70% unit cost, 30% creative quality
+  let chartTitle, chartQ, costMetric, costLabel, planUnit, qualityMetric, qualityLabel, chartLegend, tableHead, planText;
+  if (obj === 'REACH') {
+    chartTitle = 'CPM theo Post — chi phí trên 1.000 impression';
+    chartQ = 'Post nào có CPM thấp nhất (chi phí media rẻ nhất) so với KPI CPM?';
+    costMetric = 'cpm'; costLabel = 'CPM (đ)'; planUnit = KPI.REACH.unit_cost * 1000;
+    qualityMetric = 'er'; qualityLabel = 'ER %';
+    chartLegend = 'CPM = chi phí media trên 1.000 lần hiển thị. CPM càng thấp càng tốt. KPI CPM kế hoạch là <b>'+planUnit+' đ</b>.';
+    tableHead = `<th>Post</th><th>Pillar</th><th class="num">Spend (đ)</th><th class="num">Impr</th><th class="num">Reach</th><th class="num">Freq</th><th class="num">CPM (đ)</th><th class="num">vs Plan CPM</th><th class="num">ER %</th>`;
+    planText = `KPI CPM ${planUnit} đ`;
+  } else if (obj === 'ENGAGEMENT') {
+    chartTitle = 'CPE theo Post — chi phí mỗi lượt tương tác';
+    chartQ = 'Post nào có CPE thấp nhất (mỗi engagement rẻ nhất) so với KPI?';
+    costMetric = 'cpe'; costLabel = 'CPE (đ)'; planUnit = KPI.ENGAGEMENT.unit_cost;
+    qualityMetric = 'er'; qualityLabel = 'ER %';
+    chartLegend = 'CPE = chi phí cho 1 lượt tương tác. KPI CPE kế hoạch là <b>'+planUnit+' đ</b>. Càng thấp càng tốt.';
+    tableHead = `<th>Post</th><th>Pillar</th><th class="num">Spend (đ)</th><th class="num">Eng</th><th class="num">CPE (đ)</th><th class="num">vs Plan CPE</th><th class="num">ER %</th><th class="num">PIR %</th><th class="num">CTR %</th>`;
+    planText = `KPI CPE ${planUnit} đ`;
+  } else { // VIEW
+    chartTitle = 'CPV theo Post — chi phí mỗi lượt xem hết';
+    chartQ = 'Video nào có CPV thấp nhất (mỗi lượt xem hết rẻ nhất) so với KPI?';
+    costMetric = 'cpv'; costLabel = 'CPV (đ)'; planUnit = KPI.VIEW.unit_cost;
+    qualityMetric = 'vr'; qualityLabel = 'VR %';
+    chartLegend = 'CPV = chi phí cho 1 lượt xem hết video (≥15 giây). KPI CPV kế hoạch là <b>'+planUnit+' đ</b>. Càng thấp càng tốt.';
+    tableHead = `<th>Post</th><th>Pillar</th><th class="num">Spend (đ)</th><th class="num">Thruplay</th><th class="num">CPV (đ)</th><th class="num">vs Plan CPV</th><th class="num">VR %</th><th class="num">Thru/Reach %</th><th class="num">ER %</th>`;
+    planText = `KPI CPV ${planUnit} đ`;
+  }
+  document.getElementById('postChartTitle').textContent = chartTitle;
+  document.getElementById('postChartQ').textContent = chartQ;
+  document.getElementById('postChartLegend').innerHTML = `<b>Cách đọc:</b> ${chartLegend} Phụ thêm: ER%/VR% trong table phản ánh creative quality — bổ sung cho đánh giá unit cost.`;
+  document.getElementById('postTableTitle').textContent = `Chi tiết ${obj==='REACH'?'Reach':obj==='ENGAGEMENT'?'Engagement':'Thruplay'} Posts — ${planText}`;
+  document.getElementById('postTableHead').innerHTML = tableHead;
+
+  // Sort posts by COST metric asc (cheaper first = better)
+  posts.sort((a,b) => metrics[a][costMetric] - metrics[b][costMetric]);
+
+  // Chart: horizontal bar of UNIT COST, colored by ratio vs plan
+  destroy('chartPost');
+  const values = posts.map(p => metrics[p][costMetric]);
+  const barColors = values.map(v => {
+    const ratio = v/planUnit;
+    return ratio <= 1.0 ? C.good : (ratio <= 1.5 ? C.warn : C.bad);
+  });
+
+  charts.chartPost = new Chart(document.getElementById('chartPost'), {
+    type:'bar',
+    data:{
+      labels: posts,
+      datasets:[
+        {
+          label: costLabel,
+          data: values,
+          backgroundColor: barColors,
+          borderRadius: 5,
+          maxBarThickness: 56
+        }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{
+          title: c => `${c[0].label} · ${POST_TITLES[c[0].label]||''}`,
+          label: c => {
+            const m = metrics[c.label];
+            const ratio = m[costMetric]/planUnit*100;
+            const lines = [`${costLabel}: ${fmt2(c.parsed.y)} đ`, `vs Plan (${planUnit} đ): ${ratio.toFixed(0)}%`];
+            if (obj === 'REACH') lines.push(`Impression: ${fmt(m.impression)}`, `ER (creative quality): ${m.er.toFixed(2)}%`);
+            else if (obj === 'ENGAGEMENT') lines.push(`Engagement: ${fmt(m.engagement)}`, `ER (creative quality): ${m.er.toFixed(2)}%`);
+            else lines.push(`Thruplay: ${fmt(m.thruplay)}`, `VR (creative quality): ${m.vr.toFixed(2)}%`);
+            return lines;
+          }
+        }
+      }},
+      scales:{
+        y:{beginAtZero:true, ticks:{callback:v=>fmt(v)+'đ'}, title:{display:true, text:costLabel+' — vạch chuẩn KPI: '+planUnit+' đ'}},
+        x:{ticks:{font:{size:11}}}
+      }
+    }
+  });
+
+  // Table — cost columns first (70%), then quality (30%)
+  const tbody = document.querySelector('#tablePost tbody');
+  tbody.innerHTML = posts.map(p => {
+    const m = metrics[p];
+    const pillarPill = `<span class="pill ${POST_PILLAR[p]==='Green life'?'rch':POST_PILLAR[p]==='Ưu đãi metro'?'vw':'eng'}">${POST_PILLAR[p]||'-'}</span>`;
+    let row;
+    if (obj === 'REACH') {
+      const ucr = m.cpm/(KPI.REACH.unit_cost*1000)*100;
+      const ucColor = ucr<=100?'good':(ucr<=150?'warn':'bad');
+      row = `
+        <td class="num">${fmtVND(m.cost)}</td>
+        <td class="num">${fmt(m.impression)}</td>
+        <td class="num">${fmt(m.reach)}</td>
+        <td class="num">${m.freq.toFixed(2)}</td>
+        <td class="num bold">${fmt(m.cpm)}</td>
+        <td class="num"><span class="pill ${ucColor}">${ucr.toFixed(0)}%</span></td>
+        <td class="num">${m.er.toFixed(2)}%</td>`;
+    } else if (obj === 'ENGAGEMENT') {
+      const ucr = m.cpe/KPI.ENGAGEMENT.unit_cost*100;
+      const ucColor = ucr<=100?'good':(ucr<=150?'warn':'bad');
+      row = `
+        <td class="num">${fmtVND(m.cost)}</td>
+        <td class="num">${fmt(m.engagement)}</td>
+        <td class="num bold">${fmt(m.cpe)}</td>
+        <td class="num"><span class="pill ${ucColor}">${ucr.toFixed(0)}%</span></td>
+        <td class="num">${m.er.toFixed(2)}%</td>
+        <td class="num">${m.pir.toFixed(2)}%</td>
+        <td class="num">${m.ctr.toFixed(2)}%</td>`;
+    } else {
+      const ucr = m.cpv/KPI.VIEW.unit_cost*100;
+      const ucColor = ucr<=100?'good':(ucr<=150?'warn':'bad');
+      row = `
+        <td class="num">${fmtVND(m.cost)}</td>
+        <td class="num">${fmt(m.thruplay)}</td>
+        <td class="num bold">${fmt(m.cpv)}</td>
+        <td class="num"><span class="pill ${ucColor}">${ucr.toFixed(0)}%</span></td>
+        <td class="num">${m.vr.toFixed(2)}%</td>
+        <td class="num">${m.thruPerReach.toFixed(2)}%</td>
+        <td class="num">${m.er.toFixed(2)}%</td>`;
+    }
+    return `<tr>
+      <td class="bold">${p}<div style="font-size:10px;color:var(--text-soft);font-weight:400">${POST_TITLES[p]||''}</div></td>
+      <td>${pillarPill}</td>
+      ${row}
+    </tr>`;
+  }).join('');
+
+  // ============= INSIGHTS — focus 70% cost, 30% quality =============
+  const valid = posts.filter(p => metrics[p].impression > 0);
+  const efficient = [...valid].filter(p=>metrics[p][costMetric]>0).sort((a,b)=>metrics[a][costMetric]-metrics[b][costMetric]);
+  const topEff = efficient.slice(0, 3);
+  const worstEff = efficient.slice(-3).reverse();
+  const avgCost = efficient.reduce((s,p)=>s+metrics[p][costMetric],0) / efficient.length;
+  const sortedByQ = [...valid].sort((a,b) => metrics[b][qualityMetric] - metrics[a][qualityMetric]);
+  const topQ = sortedByQ.slice(0, 2);
+
+  let nhanDinh, yNghia, deXuat;
+  if (obj === 'REACH') {
+    const topP = topEff[0], worstP = worstEff[0];
+    const topCpm = metrics[topP].cpm, worstCpm = metrics[worstP].cpm;
+    nhanDinh = `Có <b>${valid.length} post</b> chạy mục Reach. Rẻ nhất là <b>${topP}</b> với CPM <b>${fmt(topCpm)}đ</b>. Đắt nhất là <b>${worstP}</b> với CPM <b>${fmt(worstCpm)}đ</b>. Mục tiêu kế hoạch: ${planUnit}đ/1.000 hiển thị.`;
+    yNghia = `<b>CPM = tiền chi cho 1.000 lần hiển thị.</b> Post có CPM thấp hơn ${planUnit}đ là đang chạy rẻ hơn kế hoạch — đáng tăng ngân sách. Post có CPM cao gấp đôi kế hoạch là đang lãng phí. Khoảng cách giữa <b>${topP}</b> và <b>${worstP}</b> đang là ${(worstCpm/topCpm).toFixed(1)} lần.`;
+    deXuat = `(1) Tăng ngân sách cho <b>${topP}</b> vì đang chạy rẻ và hiệu quả. (2) Dừng hoặc làm mới <b>${worstP}</b> nếu CPM tiếp tục cao gấp 1.5 lần kế hoạch. (3) Bổ sung: nếu cần tăng tương tác tự nhiên, <b>${topQ[0]}</b> đang có ER cao nhất nhóm (${metrics[topQ[0]].er.toFixed(2)}%) — có thể chuyển sang chạy mục Engagement.`;
+  } else if (obj === 'ENGAGEMENT') {
+    const topP = topEff[0], worstP = worstEff[0];
+    const topCpe = metrics[topP].cpe, worstCpe = metrics[worstP].cpe;
+    nhanDinh = `Có <b>${valid.length} post</b> chạy mục Engagement. Rẻ nhất là <b>${topP}</b> chỉ <b>${fmt(topCpe)}đ/tương tác</b>. Đắt nhất là <b>${worstP}</b> với <b>${fmt(worstCpe)}đ/tương tác</b>. Mục tiêu kế hoạch: ${planUnit}đ/tương tác.`;
+    yNghia = `<b>CPE = tiền chi cho 1 lượt tương tác.</b> <b>${topP}</b> đang rẻ hơn kế hoạch <b>${(planUnit/topCpe).toFixed(0)} lần</b> — đây là creative cực hiệu quả. Bổ sung: ER của <b>${topP}</b> là ${metrics[topP].er.toFixed(1)}% (cao nhất nhóm) — vừa rẻ, vừa thu hút.`;
+    deXuat = `(1) Tăng mạnh ngân sách cho <b>${topP}</b> và <b>${topEff[1]||topP}</b> — đây là 2 creative cho nhiều tương tác nhất với chi phí thấp. (2) Học công thức từ <b>${topP}</b> (định dạng, tiêu đề, mở đầu) để áp dụng cho creative sau. (3) Dừng hoặc làm mới <b>${worstP}</b> nếu CPE còn cao gấp 1.5 lần kế hoạch.`;
+  } else {
+    const topP = topEff[0], worstP = worstEff[0];
+    const topCpv = metrics[topP].cpv, worstCpv = metrics[worstP] ? metrics[worstP].cpv : 0;
+    const topVr = metrics[topP].vr;
+    nhanDinh = `Có <b>${valid.length} post video</b> chạy mục Thruplay. Rẻ nhất là <b>${topP}</b> với CPV <b>${fmt(topCpv)}đ/view</b>` + (worstP && worstP !== topP ? `. Đắt nhất là <b>${worstP}</b> với <b>${fmt(worstCpv)}đ/view</b>` : '') + `. Mục tiêu kế hoạch: ${planUnit}đ/view.`;
+    yNghia = `<b>CPV = tiền chi cho 1 lượt xem hết video (≥15 giây).</b> <b>${topP}</b> đang ${topCpv<=planUnit?'rẻ hơn':'cao hơn'} kế hoạch ${((Math.abs(topCpv-planUnit)/planUnit)*100).toFixed(0)}%. Bổ sung: VR của <b>${topP}</b> là ${topVr.toFixed(0)}% — ${topVr>=30?'gấp 2-3 lần mức trung bình của Facebook (15-25%), giữ chân người xem cực tốt':'đạt chuẩn của Facebook (15-25%)'}.`;
+    deXuat = `(1) Tăng ngân sách cho <b>${topP}</b> — vừa rẻ vừa giữ chân tốt. (2) Lấy mở đầu 3 giây của <b>${topP}</b> làm mẫu cho mọi video tiếp theo. (3) Test thêm video độ dài khác nhau (15 giây vs 30 giây) để xem độ dài nào người xem hoàn thành nhiều hơn.`;
+  }
+
+  document.getElementById('insightPost').innerHTML = renderInsights([nhanDinh, yNghia, deXuat]);
+
+  // Render Creative Spotlight
+  renderCreativeSpotlight(obj);
+}
+
+function renderCreativeSpotlight(obj) {
+  const cfg = CREATIVE_SPOTLIGHT[obj];
+  if (!cfg) { document.getElementById('creativeSpotlight').innerHTML = ''; return; }
+  const cardHtml = (c, isRunner) => `
+    <div class="spotlight-card ${isRunner?'runner':''}">
+      <div class="spotlight-header">
+        <div class="spotlight-title">${isRunner?'🥈 Runner-up Creative':'🏆 Top Creative'}</div>
+        <div class="spotlight-metric">${c.metricLabel}</div>
+      </div>
+      <div class="spotlight-post-id">${c.post}</div>
+      <div class="spotlight-post-title">${POST_TITLES[c.post]||''}</div>
+      <div class="spotlight-meta">
+        <span>📐 ${c.format}</span>
+        <span>🏷️ ${c.pillar}</span>
+        <span>🎯 ${c.angle}</span>
+      </div>
+      <div class="spotlight-section">
+        <h5>Vì sao creative này tốt?</h5>
+        <ul class="spotlight-list">
+          ${c.whyList.map(x => `<li>${x}</li>`).join('')}
+        </ul>
+      </div>
+      <div class="spotlight-lesson">💡 <b>Bài học áp dụng:</b> ${c.lesson}</div>
+    </div>`;
+  const html = `<div class="spotlight">${cardHtml(cfg.top, false)}${cfg.runner?cardHtml(cfg.runner, true):''}</div>`;
+  document.getElementById('creativeSpotlight').innerHTML = html;
+}
+
+// ==================== SECTION 4: BY AUDIENCE (% Reach vs Pool) ====================
+function renderAudience() {
+  const data = filterData();
+  const byAud = sumBy(data, 3);
+  const auds = ['Green life1835','Green life3550','Metro1835'].filter(a=>byAud[a]);
+  const labelOf = a => a.replace('Green life','Green life ').replace('Metro','Metro ').replace('1835','18-35').replace('3550','35-50');
+
+  // Chart: % Reach saturation
+  destroy('chartAud');
+  const pctReach = auds.map(a => {
+    const reach = byAud[a].reach;
+    return reach / POOL_SIZE[a] * 100;
+  });
+  charts.chartAud = new Chart(document.getElementById('chartAud'), {
+    type:'bar',
+    data:{
+      labels: auds.map(labelOf),
+      datasets:[
+        {
+          label: '% Reach vs Pool',
+          data: pctReach,
+          backgroundColor: pctReach.map(v => v>=50?C.good : (v>=20?C.warn : C.bad)),
+          borderRadius: 6,
+          maxBarThickness: 80
+        }
+      ]
+    },
+    options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{
+          title: c => c.label,
+          label: c => {
+            const i = c.dataIndex;
+            const reach = byAud[auds[i]].reach;
+            const pool = POOL_SIZE[auds[i]];
+            return [`Reach: ${fmt(reach)}`, `Pool size: ${fmt(pool)}`, `% Reach: ${c.parsed.y.toFixed(1)}%`];
+          }
+        }}
+      },
+      scales:{y:{beginAtZero:true, ticks:{callback:v=>v+'%'}, title:{display:true, text:'% Reach so với Pool Size'}}}
+    }
+  });
+
+  // Table
+  const tbody = document.querySelector('#tableAud tbody');
+  tbody.innerHTML = auds.map(a => {
+    const r = byAud[a];
+    const pool = POOL_SIZE[a];
+    const pctR = r.reach/pool*100;
+    const cpm = r.impression ? r.cost/r.impression*1000 : 0;
+    const freq = r.reach ? r.impression/r.reach : 0;
+    const pctClass = pctR >= 50 ? 'good' : (pctR >= 20 ? 'warn' : 'bad');
+    return `<tr>
+      <td class="bold">${labelOf(a)}</td>
+      <td class="num">${fmt(pool)}</td>
+      <td class="num">${fmt(r.reach)}</td>
+      <td class="num"><span class="pill ${pctClass}">${pctR.toFixed(1)}%</span></td>
+      <td class="num bold">${fmtVND(r.cost)}</td>
+      <td class="num">${fmt(r.impression)}</td>
+      <td class="num">${fmt(cpm)}</td>
+      <td class="num">${freq.toFixed(2)}</td>
+    </tr>`;
+  }).join('');
+
+  // Insights
+  const audSorted = auds.map(a => ({
+    a, ...byAud[a],
+    pool: POOL_SIZE[a],
+    pctR: byAud[a].reach/POOL_SIZE[a]*100,
+    freq: byAud[a].reach ? byAud[a].impression/byAud[a].reach : 0
+  })).sort((x,y)=>y.pctR-x.pctR);
+  const high = audSorted[0];
+  const low  = audSorted[audSorted.length-1];
+
+  // Sort by absolute reach to identify the audience reaching the most people in total
+  const byAbsReach = [...audSorted].sort((x,y)=>y.reach-x.reach);
+  const topAbs = byAbsReach[0];
+  const largestPool = [...audSorted].sort((x,y)=>y.pool-x.pool)[0];
+  const smallPools = audSorted.filter(x=>x.a!==largestPool.a);
+  const smallPoolPctAvg = smallPools.reduce((s,x)=>s+x.pctR,0)/smallPools.length;
+
+  let nhanDinh = `<b>${labelOf(high.a)}</b> có %Reach cao nhất với ${high.pctR.toFixed(1)}%, nhưng <b>${labelOf(topAbs.a)}</b> vẫn tạo reach thực tế lớn nhất với ${fmt(topAbs.reach)} nhờ pool rộng hơn.`;
+
+  const yNghia = `%Reach nên được đọc cùng Pool Size. Nhóm có pool nhỏ thường dễ đạt tỷ lệ phủ cao hơn, trong khi nhóm có pool lớn như <b>${labelOf(largestPool.a)}</b> cần thêm ngân sách và thời gian để tiếp cận được nhiều người hơn.`;
+
+  const deXuat = `Tiếp tục ưu tiên Reach cho <b>${labelOf(largestPool.a)}</b> nếu mục tiêu là mở rộng độ phủ, vì nhóm này vẫn còn nhiều người chưa được tiếp cận. Với <b>${smallPools.map(x=>labelOf(x.a)).join(' và ')}</b>, nên theo dõi thêm Frequency và CPM trước khi tăng thêm ngân sách, hoặc chuyển một phần ngân sách sang Engagement/Video nếu mục tiêu Reach đã gần hoàn thành.`;
+
+  document.getElementById('insightAud').innerHTML = renderInsights([nhanDinh, yNghia, deXuat]);
+}
+
+// ==================== SECTION 5: DAILY (chart only) ====================
+function renderDaily() {
+  const data = filterData();
+  const byDate = sumBy(data, 0);
+  const dates = Object.keys(byDate).sort();
+  const spendVals = dates.map(d => byDate[d].cost);
+  const avgSpend = spendVals.length ? spendVals.reduce((a,b)=>a+b,0)/spendVals.length : 0;
+
+  // Compute daily spend per objective
+  const dailyByObj = {};
+  dates.forEach(d => { dailyByObj[d] = {REACH:0, ENGAGEMENT:0, VIEW:0}; });
+  data.forEach(r => {
+    if (dailyByObj[r[0]] && r[1]) dailyByObj[r[0]][r[1]] += r[7];
+  });
+
+  // Stacked bar chart: actual spend per day by objective
+  destroy('chartDaily');
+  charts.chartDaily = new Chart(document.getElementById('chartDaily'), {
+    type:'bar',
+    data:{labels: dates, datasets:[
+      {label:'Reach',      data: dates.map(d=>dailyByObj[d].REACH),      backgroundColor: C.green, stack:'a', borderRadius:2, maxBarThickness:36},
+      {label:'Engagement', data: dates.map(d=>dailyByObj[d].ENGAGEMENT), backgroundColor: C.blue,  stack:'a', borderRadius:2, maxBarThickness:36},
+      {label:'Thruplay',   data: dates.map(d=>dailyByObj[d].VIEW),       backgroundColor: C.gold,  stack:'a', borderRadius:2, maxBarThickness:36},
+    ]},
+    options:{responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{position:'bottom', labels:{boxWidth:12, padding:12, font:{size:12}}},
+        tooltip:{mode:'index', intersect:false, callbacks:{
+          title: c => {
+            const d = c[0].label;
+            const total = (dailyByObj[d].REACH||0) + (dailyByObj[d].ENGAGEMENT||0) + (dailyByObj[d].VIEW||0);
+            let note = '';
+            if (total === 0) note = ' · ❌ Không chi';
+            else if (total > avgSpend*2.5) note = ' · 🔥 Đột biến cao';
+            else if (total < avgSpend*0.3) note = ' · ⚠️ Quá thấp';
+            return `${d} · Tổng ${fmtVND(total)}${note}`;
+          },
+          label: c => c.dataset.label + ': ' + fmtVND(c.parsed.y)
+        }}
+      },
+      interaction:{mode:'index', intersect:false},
+      scales:{
+        y:{stacked:true, ticks:{callback:v=>fmt(v)+'đ'}, beginAtZero:true, title:{display:true, text:'Spend mỗi ngày (VND)'}},
+        x:{stacked:true, ticks:{maxRotation:60, minRotation:45, font:{size:10}, autoSkip:false}}
+      }
+    }
+  });
+
+  // Track which objective dominates on spike days (for the insight)
+  const spikeDayObjMix = {};
+  dates.forEach(d => {
+    const m = dailyByObj[d];
+    const total = m.REACH + m.ENGAGEMENT + m.VIEW;
+    if (total === 0) return;
+    let dom = 'REACH';
+    if (m.ENGAGEMENT > m[dom]) dom = 'ENGAGEMENT';
+    if (m.VIEW > m[dom]) dom = 'VIEW';
+    spikeDayObjMix[d] = {dom, share: m[dom]/total*100};
+  });
+
+  // ===== Chart 2: Daily Performance by Objective (3 mini line charts) =====
+  // Build per-objective per-date quantity
+  const perfByObj = {REACH:{}, ENGAGEMENT:{}, VIEW:{}};
+  dates.forEach(d => { perfByObj.REACH[d]=0; perfByObj.ENGAGEMENT[d]=0; perfByObj.VIEW[d]=0; });
+  data.forEach(r => {
+    const d = r[0], o = r[1];
+    if (!perfByObj[o] || !perfByObj[o][d] === undefined) return;
+    if (o === 'REACH') perfByObj.REACH[d] += r[8];           // impression
+    else if (o === 'ENGAGEMENT') perfByObj.ENGAGEMENT[d] += r[10]; // engagement count
+    else if (o === 'VIEW') perfByObj.VIEW[d] += r[11];        // thruplay
+  });
+
+  const miniChart = (canvasId, dataArr, color, metricLabel) => {
+    destroy(canvasId);
+    charts[canvasId] = new Chart(document.getElementById(canvasId), {
+      type:'line',
+      data:{
+        labels: dates,
+        datasets:[{
+          label: metricLabel,
+          data: dataArr,
+          borderColor: color,
+          backgroundColor: color+'33',
+          tension: 0.25,
+          pointRadius: 2.5,
+          borderWidth: 2,
+          fill: true
+        }]
+      },
+      options:{responsive:true, maintainAspectRatio:false,
+        plugins:{
+          legend:{display:false},
+          tooltip:{callbacks:{
+            title: c => c[0].label,
+            label: c => metricLabel + ': ' + fmt(c.parsed.y)
+          }}
+        },
+        scales:{
+          y:{beginAtZero:true, ticks:{callback:v=>fmt(v), font:{size:10}}},
+          x:{ticks:{maxRotation:60, minRotation:45, font:{size:10}, autoSkip:false}}
+        }
+      }
+    });
+  };
+  miniChart('chartDailyR', dates.map(d=>perfByObj.REACH[d]),      C.green, 'Impression');
+  miniChart('chartDailyE', dates.map(d=>perfByObj.ENGAGEMENT[d]), C.blue,  'Engagement');
+  miniChart('chartDailyV', dates.map(d=>perfByObj.VIEW[d]),       C.gold,  'Thruplay');
+
+  // Insights
+  const lowDays = dates.filter(d => byDate[d].cost < avgSpend*0.3 && byDate[d].cost > 0);
+  const spikeDays = dates.filter(d => byDate[d].cost > avgSpend*2.5);
+  const maxDay = dates.length ? dates.reduce((a,b)=> byDate[a].cost>byDate[b].cost?a:b) : '';
+  const minDay = dates.length ? dates.reduce((a,b)=> byDate[a].cost<byDate[b].cost?a:b) : '';
+
+  const lowDaysTxt = lowDays.length ? lowDays.slice(0,3).join(', ') : '—';
+  const spikeDaysTxt = spikeDays.length ? spikeDays.slice(0,3).join(', ') : '—';
+  // Identify dominant objective on spike days
+  const objLabelMap = {REACH:'Reach', ENGAGEMENT:'Engagement', VIEW:'Thruplay'};
+  const spikeBreakdown = spikeDays.map(d => {
+    const mix = spikeDayObjMix[d];
+    return mix ? `${d} (dồn cho ${objLabelMap[mix.dom]}, ${mix.share.toFixed(0)}%)` : d;
+  });
+  const spikeBreakdownTxt = spikeBreakdown.length ? spikeBreakdown.slice(0,3).join('; ') : '—';
+
+  const insights = [
+    `Trung bình chi <b>${fmtVND(avgSpend)}/ngày</b> trong ${dates.length} ngày. Ngày chi nhiều nhất: <b>${maxDay}</b> (${fmtVND(byDate[maxDay]?.cost||0)}). Ngày chi ít nhất: <b>${minDay}</b> (${fmtVND(byDate[minDay]?.cost||0)}). ` +
+    (spikeDays.length ? `Có <b>${spikeDays.length} ngày chi tăng đột biến</b>: ${spikeBreakdownTxt}. ` : '') +
+    (lowDays.length ? `Có <b>${lowDays.length} ngày chi rất thấp</b> (${lowDaysTxt}${lowDays.length>3?'...':''}).` : 'Mức chi tương đối đều giữa các ngày.'),
+    `Chi không đều giữa các ngày phần lớn là <b>chủ động</b>, không phải vấn đề. Khi một mục đạt đủ số lượng KPI rồi (ví dụ Engagement chỉ cần 2-3 ngày là đủ số) thì team tắt sớm để tiết kiệm. Phần ngân sách còn lại được dồn sang mục chưa đủ KPI (ví dụ Reach phải bật thêm vài ngày cuối để đẩy đủ impression) — đó là lý do có ngày tăng đột biến và ngày rất thấp.`,
+    `(1) Tiếp tục theo dõi từng mục: mục nào còn thiếu KPI thì giữ ngân sách, mục nào đã đủ thì tắt sớm. (2) Ngày chi rất thấp (${lowDaysTxt}) — kiểm tra xem có do quảng cáo bị tạm dừng hay do team chủ động cắt. (3) Trên các ngày dồn ngân sách (${spikeDaysTxt}), kiểm tra kết quả có tăng tương ứng không — nếu chi gấp đôi mà kết quả không tăng đáng kể thì cần xem lại bid.`
+  ];
+  document.getElementById('insightDaily').innerHTML = renderInsights(insights);
+}
+
+// ==================== ORCHESTRATOR ====================
+function renderAll() {
+  renderOverview();
+  renderCTD();
+  renderPost();
+  renderAudience();
+  renderDaily();
+}
+
+// ==================== EVENTS ====================
+document.getElementById('periodToggle').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#periodToggle button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    state.period = e.target.dataset.period;
+    renderAll();
+  }
+});
+document.getElementById('filterAudience').addEventListener('change', e => { state.audience = e.target.value; renderAll(); });
+document.getElementById('filterObjective').addEventListener('change', e => { state.objective = e.target.value; renderAll(); });
+document.getElementById('filterPost').addEventListener('change', e => { state.post = e.target.value; renderAll(); });
+document.getElementById('resetFilter').addEventListener('click', () => {
+  state.audience='all'; state.objective='all'; state.post='all';
+  document.getElementById('filterAudience').value='all';
+  document.getElementById('filterObjective').value='all';
+  document.getElementById('filterPost').value='all';
+  renderAll();
+});
+document.getElementById('postTabs').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#postTabs button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    state.postTab = e.target.dataset.obj;
+    renderPost();
+  }
+});
+
+(function initPosts() {
+  const posts = [...new Set(RAW.map(r => r[2]).filter(p=>p))].sort((a,b)=>parseInt(a.replace('POST',''))-parseInt(b.replace('POST','')));
+  const sel = document.getElementById('filterPost');
+  posts.forEach(p => {
+    const o = document.createElement('option'); o.value=p; o.textContent = p+' · '+(POST_TITLES[p]||'');
+    sel.appendChild(o);
+  });
+})();
+
+document.getElementById('upd').textContent = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+renderAll();
+</script>
+</body>
+</html>
